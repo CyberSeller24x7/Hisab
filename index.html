@@ -12,7 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --brand-primary: #1A2B7B;
@@ -21,7 +21,9 @@
       --brand-soft: #EEF2FF;
       --app-bg: #F3F5F9;
     }
-    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    * { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; letter-spacing: -0.01em; }
+    h1, h2, h3, h4, .font-extrabold { letter-spacing: -0.02em; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     body { background-color: #E2E8F0; color: #1E293B; overflow-x: hidden; }
     #appShell { background-color: var(--app-bg); }
     .theme-bg { background-color: var(--brand-primary) !important; }
@@ -29,6 +31,67 @@
     .theme-border { border-color: var(--brand-primary) !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* ==================== DARK MODE ==================== */
+    body.dark-mode { background-color: #020617 !important; color: #F1F5F9 !important; }
+    body.dark-mode #appShell { background-color: #0B1120 !important; color: #F1F5F9 !important; }
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/95 { background-color: #111827 !important; border-color: #1F2937 !important; color: #F1F5F9 !important; }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100,
+    body.dark-mode .bg-\[\#F3F2F8\] { background-color: #1E293B !important; border-color: #334155 !important; color: #E2E8F0 !important; }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 { color: #F8FAFC !important; }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 { color: #CBD5E1 !important; }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 { color: #94A3B8 !important; }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-200\/80,
+    body.dark-mode .border-slate-200\/90,
+    body.dark-mode .border-slate-300,
+    body.dark-mode .border-slate-100 { border-color: #1F2937 !important; }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode pre { background-color: #0F172A !important; color: #F8FAFC !important; border-color: #334155 !important; }
+    body.dark-mode .bg-indigo-50,
+    body.dark-mode .bg-indigo-50\/80 { background-color: rgba(79, 70, 229, 0.18) !important; border-color: rgba(99, 102, 241, 0.35) !important; }
+    body.dark-mode .bg-rose-50,
+    body.dark-mode .bg-rose-50\/70 { background-color: rgba(225, 29, 72, 0.16) !important; border-color: rgba(244, 63, 94, 0.3) !important; }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/70,
+    body.dark-mode .bg-emerald-50\/60 { background-color: rgba(5, 150, 105, 0.16) !important; border-color: rgba(16, 185, 129, 0.3) !important; }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-amber-50\/70 { background-color: rgba(217, 119, 6, 0.16) !important; border-color: rgba(245, 158, 11, 0.3) !important; }
+    body.dark-mode .bg-purple-50,
+    body.dark-mode .bg-blue-50 { background-color: rgba(59, 130, 246, 0.16) !important; border-color: rgba(96, 165, 250, 0.3) !important; }
+
+    /* ==================== OPTIONAL ANIMATION EFFECTS ==================== */
+    @keyframes csFadeSlideUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes csFloatPulse {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    body.anim-enabled main section:not(.hidden) > div:not(.fixed) {
+      animation: csFadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    body.anim-enabled main section:not(.hidden) > div:not(.fixed):nth-child(2) { animation-delay: 0.04s; }
+    body.anim-enabled main section:not(.hidden) > div:not(.fixed):nth-child(3) { animation-delay: 0.08s; }
+    body.anim-enabled main section:not(.hidden) > div:not(.fixed):nth-child(4) { animation-delay: 0.12s; }
+    body.anim-enabled button,
+    body.anim-enabled .cursor-pointer {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease !important;
+    }
+    body.anim-enabled button:active,
+    body.anim-enabled .cursor-pointer:active {
+      transform: scale(0.96) !important;
+    }
+    body.anim-enabled nav button.-mt-7 > div {
+      animation: csFloatPulse 2.6s ease-in-out infinite;
+    }
+
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
       body { background: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -48,61 +111,41 @@
   </style>
 </head>
 <body class="flex justify-center min-h-screen">
-  <div id="appShell" class="w-full max-w-[440px] bg-[#F3F5F9] min-h-screen shadow-2xl relative flex flex-col pb-24">
+  <div id="appShell" class="w-full max-w-[440px] bg-[#F3F5F9] min-h-screen shadow-2xl relative flex flex-col pb-28">
 
     <!-- ==================== AGENT LOGIN / ACCOUNT GATEWAY ==================== -->
     <div id="setupScreen" class="hidden fixed inset-0 z-50 bg-[#1A2B7B] theme-bg flex items-center justify-center p-4 overflow-y-auto">
-      <div class="w-full max-w-[400px] bg-white rounded-3xl p-5 shadow-2xl my-auto space-y-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-[#1A2B7B] text-white flex items-center justify-center font-extrabold text-xl shadow-md">🚆</div>
-          <div>
-            <h1 class="text-xl font-extrabold text-[#1A2B7B] tracking-tight">CYBERSELLER</h1>
-            <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Irctc Cloud Khata</p>
-          </div>
+      <div class="w-full max-w-[400px] bg-white rounded-3xl p-6 shadow-2xl my-auto space-y-4">
+        <div class="flex flex-col items-center text-center pt-1 pb-1">
+          <div class="w-14 h-14 rounded-2xl bg-[#1A2B7B] theme-bg text-white flex items-center justify-center font-extrabold text-2xl shadow-lg mb-2.5">🚆</div>
+          <h1 class="text-2xl font-extrabold text-[#1A2B7B] theme-text tracking-tight">CyberSeller</h1>
+          <p class="text-[11px] font-bold text-amber-600 uppercase tracking-widest mt-0.5">IRCTC Smart KhataBook</p>
         </div>
-        <!-- Saved Agents on this Browser / Cloud -->
-        <div id="savedAgentsBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-2">
+
+        <!-- Saved Agents on this Device / Cloud -->
+        <div id="savedAgentsBox" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold text-indigo-900 uppercase">Saved / Cloud Agents</span>
-            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Ready</span>
+            <span class="text-[11px] font-extrabold text-indigo-900 uppercase">Saved Agent Accounts</span>
+            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Auto-Sync Active</span>
           </div>
           <div id="savedAgentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
 
-        <form id="setupForm" class="space-y-3">
+        <form id="setupForm" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">10-Digit Agent Mobile Number *</label>
-            <input type="tel" id="setupPhone" required maxlength="10" oninput="onLoginPhoneInput()" placeholder="Enter 10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold tracking-wide focus:outline-none focus:border-[#1A2B7B]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">10-Digit Mobile Number *</label>
+            <input type="tel" id="setupPhone" required maxlength="10" oninput="onLoginPhoneInput()" placeholder="Enter 10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-extrabold tracking-wide focus:outline-none focus:border-[#1A2B7B]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Agent / Agency Name *</label>
-            <input type="text" id="setupName" required placeholder="Enter agent or agency name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Agent Name *</label>
+            <input type="text" id="setupName" required placeholder="Enter agent or agency name" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
           </div>
-          <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-[#1A2B7B] hover:bg-blue-900 text-white font-extrabold text-sm shadow-lg transition">
-            Login / Create Agent Khata
+          <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-[#1A2B7B] hover:bg-blue-900 text-white font-extrabold text-sm shadow-lg transition">
+            Login
           </button>
         </form>
 
-        <!-- GitHub Server Auto-Sync Connection -->
-        <details id="loginGhDetails" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs">
-          <summary class="cursor-pointer font-extrabold text-slate-700 flex items-center justify-between">
-            <span>☁️ Connect GitHub Cloud Server (All Agents)</span>
-            <span id="ghConnectedDot" class="text-[10px] font-bold text-slate-400">Configure</span>
-          </summary>
-          <div class="mt-2.5 space-y-2 pt-2 border-t border-slate-200">
-            <p class="text-[10px] text-slate-500">Connect your GitHub repository so all agents logging into this link automatically sync their separate Khata data.</p>
-            <div class="grid grid-cols-2 gap-1.5">
-              <input type="text" id="loginGhOwner" placeholder="GitHub Username" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
-              <input type="text" id="loginGhRepo" placeholder="Repo (e.g. Hisab)" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
-            </div>
-            <input type="password" id="loginGhToken" placeholder="GitHub Personal Access Token" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
-            <button type="button" onclick="saveGitHubConfigFromLogin()" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
-              Save & Fetch All Agents from GitHub
-            </button>
-          </div>
-        </details>
-
-        <div class="pt-1 border-t border-slate-100 text-center">
+        <div class="pt-2 border-t border-slate-100 text-center">
           <label class="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">
             Or restore from Backup (.json) file
             <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
@@ -128,7 +171,7 @@
           <button onclick="switchAgentAccount()" title="Switch Agent Account" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold flex items-center gap-1">
             <span id="headerSyncDot">☁️</span> <span id="headerAgentBadge">Agent</span>
           </button>
-          <button onclick="syncNowWithGitHub(true)" title="Sync with GitHub Cloud" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
+          <button onclick="syncNowWithCloud(true)" title="Sync Account Data" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
             🔄
           </button>
         </div>
@@ -287,7 +330,7 @@
       </section>
 
       <!-- ==================== CUSTOMER DETAIL VIEW ==================== -->
-      <section id="tab-customer-detail" class="hidden space-y-3 pb-14">
+      <section id="tab-customer-detail" class="hidden space-y-3 pb-28">
         <div class="bg-[#1A2B7B] theme-bg -mx-3.5 -mt-3.5 px-4 pt-3 pb-4 text-white flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <button onclick="switchTab('khata')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold">←</button>
@@ -322,10 +365,10 @@
           </div>
 
           <div class="grid grid-cols-5 gap-1">
-            <button onclick="setCdFilter('today')" id="cdFilter-today" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">Today</button>
+            <button onclick="setCdFilter('today')" id="cdFilter-today" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold">Today</button>
             <button onclick="setCdFilter('yesterday')" id="cdFilter-yesterday" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">Yesterday</button>
             <button onclick="setCdFilter('7days')" id="cdFilter-7days" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">7 Days</button>
-            <button onclick="setCdFilter('all')" id="cdFilter-all" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold">All Time</button>
+            <button onclick="setCdFilter('all')" id="cdFilter-all" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">All Time</button>
             <button onclick="deleteCurrentCustomer()" class="py-1.5 px-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-extrabold">Delete</button>
           </div>
 
@@ -350,10 +393,10 @@
         <div id="cdLedgerList" class="space-y-2.5"></div>
 
         <!-- Bottom Action Bar for Customer -->
-        <div class="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 z-20">
-          <button onclick="openCustomerTxModal('credit')" class="py-2.5 rounded-xl bg-[#059669] text-white text-xs font-extrabold">↓ You Got (JAMA)</button>
-          <button onclick="openScannerModal('qr', activeCustomerId)" class="py-2.5 rounded-xl bg-[#4F46E5] text-white text-xs font-extrabold">📷 QR / PDF</button>
-          <button onclick="openCustomerTxModal('debit')" class="py-2.5 rounded-xl bg-[#DC2626] text-white text-xs font-extrabold">↑ You Gave</button>
+        <div class="fixed bottom-[86px] left-0 right-0 mx-auto w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 grid grid-cols-3 gap-2 z-20 shadow-[0_-4px_14px_rgba(15,23,42,0.06)]">
+          <button onclick="openCustomerTxModal('credit')" class="py-2.5 px-1.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-2xs">↓ You Got</button>
+          <button onclick="openScannerModal('qr', activeCustomerId)" class="py-2.5 px-1.5 rounded-xl bg-[#4F46E5] theme-bg hover:opacity-95 text-white text-[11px] font-extrabold whitespace-nowrap shadow-2xs">📷 QR / PDF</button>
+          <button onclick="openCustomerTxModal('debit')" class="py-2.5 px-1.5 rounded-xl bg-[#DC2626] hover:bg-rose-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-2xs">↑ You Gave</button>
         </div>
       </section>
 
@@ -370,15 +413,24 @@
           </select>
         </div>
 
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="setTicketDateFilter('all')" id="tFilter-all" class="t-filter-btn px-3 py-1.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap">📅 All Dates</button>
-          <button onclick="setTicketDateFilter('today')" id="tFilter-today" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">Today</button>
-          <button onclick="setTicketDateFilter('month')" id="tFilter-month" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">This Month</button>
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setTicketDateFilter('today')" id="tFilter-today" class="t-filter-btn px-3 py-1.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap">Today</button>
+          <button onclick="setTicketDateFilter('yesterday')" id="tFilter-yesterday" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">Yesterday</button>
+          <button onclick="setTicketDateFilter('7days')" id="tFilter-7days" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">7 Days</button>
+          <button onclick="setTicketDateFilter('month')" id="tFilter-month" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">1 Month</button>
+          <button onclick="setTicketDateFilter('all')" id="tFilter-all" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">All</button>
+          <button onclick="setTicketDateFilter('custom')" id="tFilter-custom" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">📅 Choose Date</button>
+        </div>
+
+        <div id="ticketCustomDateBar" class="hidden bg-white rounded-xl border border-amber-300 px-3 py-2 flex items-center justify-between gap-2 shadow-2xs">
+          <span class="text-xs font-extrabold text-slate-700 whitespace-nowrap">Select Date:</span>
+          <input type="date" id="ticketCustomDateInput" onchange="renderTicketsList()" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500" />
+          <button type="button" onclick="setTicketDateFilter('all')" class="text-xs font-bold text-rose-600 px-2 py-1">Clear</button>
         </div>
 
         <div class="bg-[#1A2B7B] theme-bg text-white px-3 py-1.5 rounded-xl flex items-center justify-between text-[11px] font-semibold">
           <span id="liveIstClock">🕒 IST Live</span>
-          <span>Sorted by Date & Time</span>
+
         </div>
 
         <div class="flex items-center justify-between text-xs font-extrabold">
@@ -431,10 +483,10 @@
             <p class="text-[10px] text-slate-500">Filter by Today, Yesterday, Last 7 Days, 1 Month or All Time</p>
           </div>
           <div class="grid grid-cols-5 gap-1">
-            <button onclick="setAnalyticsMode('today')" id="anMode-today" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">Today</button>
+            <button onclick="setAnalyticsMode('today')" id="anMode-today" class="an-mode-btn py-1.5 px-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold leading-tight">Today</button>
             <button onclick="setAnalyticsMode('yesterday')" id="anMode-yesterday" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">Yesterday</button>
             <button onclick="setAnalyticsMode('7days')" id="anMode-7days" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">Last 7D</button>
-            <button onclick="setAnalyticsMode('month')" id="anMode-month" class="an-mode-btn py-1.5 px-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold leading-tight">1 Month</button>
+            <button onclick="setAnalyticsMode('month')" id="anMode-month" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">1 Month</button>
             <button onclick="setAnalyticsMode('all')" id="anMode-all" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">All Time</button>
           </div>
 
@@ -466,41 +518,52 @@
           </div>
         </div>
 
-        <!-- GITHUB CLOUD MULTI-AGENT AUTO-SYNC -->
+        <!-- MOBILE NUMBER CLOUD AUTO-SYNC -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-800">☁️ GitHub Cloud Multi-Agent Sync</h3>
-              <p class="text-[10px] text-slate-500">All agents on this link auto-save & sync to GitHub</p>
+              <h3 class="text-xs font-extrabold text-slate-800">☁️ Mobile Number Cloud Auto-Sync</h3>
+              <p class="text-[10px] text-slate-500">Auto-saves & restores data on any device using your mobile number</p>
             </div>
-            <span id="ghMoreBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Offline</span>
+            <span id="cloudMoreBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Auto-Sync ON</span>
           </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="moreGhOwner" placeholder="GitHub Username" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input type="text" id="moreGhRepo" placeholder="Repo Name (e.g. Hisab)" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          </div>
-          <input type="password" id="moreGhToken" placeholder="GitHub Personal Access Token" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="saveGitHubConfigFromMore()" class="py-2.5 px-3 rounded-xl bg-[#1A2B7B] theme-bg text-white text-xs font-extrabold shadow-sm">
-              ☁️ Save & Sync All
-            </button>
-            <button type="button" onclick="syncNowWithGitHub(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm">
-              🔄 Pull / Merge Cloud
+          <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+            <span id="cloudMoreStatus" class="text-[11px] font-semibold text-slate-600">Synced with Mobile Number ID</span>
+            <button type="button" onclick="syncNowWithCloud(true)" class="px-3 py-1.5 rounded-lg bg-[#1A2B7B] theme-bg text-white text-[11px] font-extrabold shadow-2xs">
+              🔄 Sync Now
             </button>
           </div>
-          <p id="ghMoreStatus" class="text-[10px] text-center text-slate-500 font-semibold">Each agent's Khata is stored separately & synced automatically</p>
         </div>
 
         <!-- THEME SETTINGS -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-xs font-extrabold text-slate-800">🎨 App Theme & Appearance</h3>
-              <p class="text-[10px] text-slate-500">Choose your preferred color theme</p>
+              <p class="text-[10px] text-slate-500">Light / Dark mode, animations & brand colors</p>
             </div>
             <span id="activeThemeLabel" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">Classic Navy</span>
+          </div>
+
+          <!-- Light / Dark Mode Switch -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button type="button" onclick="setColorMode('light')" id="modeBtn-light" class="py-2 px-3 rounded-lg bg-white text-slate-900 shadow-2xs text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+              <span>☀️</span><span>Light Mode</span>
+            </button>
+            <button type="button" onclick="setColorMode('dark')" id="modeBtn-dark" class="py-2 px-3 rounded-lg text-slate-600 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+              <span>🌙</span><span>Dark Mode</span>
+            </button>
+          </div>
+
+          <!-- Animation Effects Toggle -->
+          <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-200">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800">✨ Smooth UI Animations</p>
+              <p class="text-[10px] text-slate-500">Enable card transitions & button motion effects</p>
+            </div>
+            <button type="button" onclick="toggleAnimationsEffect()" id="animToggleBtn" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-2xs transition">
+              ✨ ON
+            </button>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" onclick="applyAppTheme('navy')" data-theme-btn="navy" class="theme-choice-btn p-2 rounded-xl border-2 border-[#1A2B7B] bg-slate-50 flex items-center gap-2 text-left">
@@ -569,19 +632,13 @@
             <h3 id="scannerModalTitle" class="font-extrabold text-sm text-slate-900 truncate">Scan QR / PDF</h3>
           </div>
           <div id="scannerModalMediaBtns" class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleCameraBox(true)" class="h-8 px-2.5 rounded-xl bg-[#059669] text-white text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap">
-              <span>📷</span><span>Scan QR</span>
-            </button>
-            <label class="h-8 px-2.5 rounded-xl bg-[#4F46E5] text-white text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
-              <span>📄</span><span>Upload PDF</span>
-              <input type="file" id="ticketPdfInput" accept="application/pdf,.pdf,image/*" multiple onchange="handleTicketFileUpload(event)" class="hidden" />
-            </label>
+            <input type="file" id="ticketPdfInput" accept="application/pdf,.pdf,image/*" multiple onchange="handleTicketFileUpload(event)" class="hidden" />
             <button type="button" onclick="closeScannerModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
           </div>
           <button type="button" id="editTicketCloseBtn" onclick="closeScannerModal()" class="hidden w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm items-center justify-center">✕</button>
         </div>
 
-        <!-- CAMERA VIEWPORT (Only opens AFTER login when user taps Scan QR) -->
+        <!-- CAMERA VIEWPORT (Restored: opens when Scan QR is tapped) -->
         <div id="cameraContainer" class="hidden space-y-2 bg-slate-900 rounded-2xl p-2.5 text-white">
           <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
             <video id="qrVideo" playsinline class="w-full h-full object-cover"></video>
@@ -589,15 +646,17 @@
             <div class="absolute inset-0 border-2 border-emerald-400/70 m-6 rounded-2xl pointer-events-none"></div>
           </div>
           <p id="cameraStatusText" class="text-[11px] text-center text-emerald-300 font-semibold">Point camera at IRCTC Ticket QR Code...</p>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="py-2 rounded-xl bg-amber-400 text-slate-900 text-xs font-extrabold text-center cursor-pointer">
-              📸 Snap QR Camera
-              <input type="file" accept="image/*" capture="environment" onchange="handleTicketFileUpload(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="toggleCameraBox(false)" class="py-2 rounded-xl bg-white/15 text-white text-xs font-bold">
-              Hide Camera
-            </button>
-          </div>
+        </div>
+
+        <!-- SCAN ACTION BUTTONS: CAMERA & UPLOAD PDF -->
+        <div id="scannerActionButtonsRow" class="grid grid-cols-2 gap-2">
+          <label class="h-10 px-3 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold text-center cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+            <span>📷</span><span>Camera</span>
+            <input type="file" accept="image/*" capture="environment" onchange="handleTicketFileUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="document.getElementById('ticketPdfInput').click()" class="h-10 px-3 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+            <span>📄</span><span>Upload PDF</span>
+          </button>
         </div>
 
         <!-- EXTRACTED PNRs CHIPS -->
@@ -645,18 +704,28 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 items-end">
+          <div class="grid grid-cols-4 gap-1.5 items-end">
             <div>
-              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">From Station</label>
-              <input type="text" id="tfFrom" placeholder="FROM" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">From</label>
+              <input type="text" id="tfFrom" placeholder="MAS" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
             </div>
             <div>
-              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">To Station</label>
-              <input type="text" id="tfTo" placeholder="TO" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">To</label>
+              <input type="text" id="tfTo" placeholder="HCR" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
             </div>
             <div>
-              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">Class</label>
-              <input type="text" id="tfClass" placeholder="3A / SL" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">Class</label>
+              <input type="text" id="tfClass" placeholder="3E / SL" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">Quota</label>
+              <select id="tfQuota" class="w-full h-9 px-1.5 rounded-xl border border-slate-300 text-xs font-extrabold bg-white focus:outline-none">
+                <option value="GN">GN</option>
+                <option value="TQ">TQ</option>
+                <option value="PT">PT</option>
+                <option value="SS">SS</option>
+                <option value="LD">LD</option>
+              </select>
             </div>
           </div>
 
@@ -738,13 +807,18 @@
           <input type="hidden" id="editCustId" />
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Customer Name *</label>
-            <input type="text" id="custNameInput" required placeholder="Enter full name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none" />
+            <input type="text" id="custNameInput" required placeholder="Enter full name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-indigo-600" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
-            <input type="tel" id="custPhoneInput" required placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none" />
+            <div class="flex items-center gap-2">
+              <input type="tel" id="custPhoneInput" required placeholder="10-digit mobile number" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-indigo-600" />
+              <button type="button" onclick="pickPhoneContactForCustomer('main')" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-extrabold whitespace-nowrap flex items-center gap-1 shrink-0">
+                <span>📇</span><span>Contacts</span>
+              </button>
+            </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white font-extrabold text-sm">Save Customer</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#1A2B7B] theme-bg text-white font-extrabold text-sm shadow-md">Save Customer</button>
         </form>
       </div>
     </div>
@@ -894,7 +968,12 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
-            <input type="tel" id="quickCustPhone" required placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-indigo-600" />
+            <div class="flex items-center gap-2">
+              <input type="tel" id="quickCustPhone" required placeholder="10-digit mobile number" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-indigo-600" />
+              <button type="button" onclick="pickPhoneContactForCustomer('quick')" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-extrabold whitespace-nowrap flex items-center gap-1 shrink-0">
+                <span>📇</span><span>Contacts</span>
+              </button>
+            </div>
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white font-extrabold text-xs">Add & Select Customer</button>
         </form>
@@ -905,26 +984,26 @@
     <div id="printArea" class="hidden"></div>
 
     <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-30 shadow-lg">
-      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#1A2B7B]">
-        <span class="text-lg leading-none">⊞</span>
-        <span class="text-[10px] font-extrabold">Home</span>
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-3 py-2 flex items-center justify-around z-30 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-1 px-3.5 py-1.5 rounded-2xl text-[#1A2B7B] bg-indigo-50/80 transition-all">
+        <span class="text-2xl leading-none">🏠</span>
+        <span class="text-xs font-extrabold tracking-tight">Home</span>
       </button>
-      <button onclick="switchTab('khata')" id="nav-khata" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
-        <span class="text-lg leading-none">👥</span>
-        <span class="text-[10px] font-bold">Khata</span>
+      <button onclick="switchTab('khata')" id="nav-khata" class="nav-btn flex flex-col items-center justify-center gap-1 px-3.5 py-1.5 rounded-2xl text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="text-2xl leading-none">📒</span>
+        <span class="text-xs font-bold tracking-tight">Khata</span>
       </button>
-      <button onclick="openScannerModal('qr')" class="-mt-5 flex flex-col items-center">
-        <div class="w-12 h-12 rounded-2xl bg-[#4F46E5] text-white shadow-lg flex items-center justify-center text-xl border-4 border-white">📷</div>
-        <span class="text-[10px] font-extrabold text-[#4F46E5] mt-0.5">Scan</span>
+      <button onclick="openScannerModal('qr')" class="-mt-7 flex flex-col items-center group">
+        <div class="w-15 h-15 p-3.5 rounded-2xl bg-[#4F46E5] theme-bg text-white shadow-xl flex items-center justify-center text-2xl border-4 border-white group-active:scale-95 transition">📷</div>
+        <span class="text-xs font-extrabold text-[#4F46E5] theme-text mt-1">Scan</span>
       </button>
-      <button onclick="switchTab('tickets')" id="nav-tickets" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
-        <span class="text-lg leading-none">🎟️</span>
-        <span class="text-[10px] font-bold">Tickets</span>
+      <button onclick="switchTab('tickets')" id="nav-tickets" class="nav-btn flex flex-col items-center justify-center gap-1 px-3.5 py-1.5 rounded-2xl text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="text-2xl leading-none">🎟️</span>
+        <span class="text-xs font-bold tracking-tight">Tickets</span>
       </button>
-      <button onclick="switchTab('more')" id="nav-more" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
-        <span class="text-lg leading-none">•••</span>
-        <span class="text-[10px] font-bold">More</span>
+      <button onclick="switchTab('more')" id="nav-more" class="nav-btn flex flex-col items-center justify-center gap-1 px-3.5 py-1.5 rounded-2xl text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="text-2xl leading-none">⚙️</span>
+        <span class="text-xs font-bold tracking-tight">More</span>
       </button>
     </nav>
   </div>
@@ -952,9 +1031,9 @@
 
     let activeTab = 'home';
     let activeCustomerId = null;
-    let cdFilter = 'all';
-    let ticketDateFilter = 'all';
-    let analyticsMode = 'month';
+    let cdFilter = 'today';
+    let ticketDateFilter = 'today';
+    let analyticsMode = 'today';
     let extractedQueue = [];
     let currentFormPassengers = [];
     let cameraStream = null;
@@ -1020,44 +1099,15 @@
       }
     }
 
-    // ==================== GITHUB CLOUD MULTI-AGENT AUTO-SYNC ====================
-    function getGitHubCfg() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(GH_CFG_KEY) || 'null');
-        if (cfg && cfg.owner && cfg.repo && cfg.token) return cfg;
-      } catch (e) {}
-      // Auto-detect owner & repo if hosted on *.github.io/<repo>/
-      const host = window.location.hostname || '';
-      if (host.endsWith('.github.io')) {
-        const owner = host.split('.')[0];
-        const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
-        const repo = pathParts[0] || 'Hisab';
-        return { owner, repo, token: '' };
-      }
-      return null;
-    }
+    // ==================== TOKEN-FREE MOBILE-NUMBER CLOUD AUTO-SYNC ====================
+    // Automatically syncs each agent's Khata across devices using ONLY their 10-digit Mobile Number (no GitHub token needed!)
+    const CLOUD_MAP_KEY = 'cyberseller_cloud_blob_map_v1';
 
-    function populateGitHubInputsUI() {
-      const cfg = getGitHubCfg();
-      if (!cfg) return;
-      ['loginGhOwner', 'moreGhOwner'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.value) el.value = cfg.owner || '';
-      });
-      ['loginGhRepo', 'moreGhRepo'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.value) el.value = cfg.repo || '';
-      });
-      ['loginGhToken', 'moreGhToken'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && cfg.token) el.value = cfg.token;
-      });
-      if (cfg.token) {
-        const dot = document.getElementById('ghConnectedDot');
-        if (dot) { dot.textContent = 'Connected'; dot.className = 'text-[10px] font-bold text-emerald-600'; }
-        const badge = document.getElementById('ghMoreBadge');
-        if (badge) { badge.textContent = 'Linked'; badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold'; }
-      }
+    function getCloudBlobMap() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_MAP_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveCloudBlobMap(map) {
+      try { localStorage.setItem(CLOUD_MAP_KEY, JSON.stringify(map)); } catch (e) {}
     }
 
     function mergeById(localArr = [], cloudArr = []) {
@@ -1093,156 +1143,121 @@
       };
     }
 
-    async function pullAllAgentsFromGitHub(silent = true) {
-      const cfg = getGitHubCfg();
-      if (!cfg || !cfg.owner || !cfg.repo) return false;
-      const filePath = 'Cyberseller_AllAgents_Database.json';
-      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${filePath}`;
-      const rawUrl = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/${filePath}?t=${Date.now()}`;
-
+    // Deterministic cross-device lookup key derived strictly from the 10-digit mobile number
+    async function computeMobileSyncHash(phone) {
+      const clean = (phone || '').replace(/\D/g, '').slice(-10);
+      if (!clean) return '';
       try {
-        let cloudData = null;
-        if (cfg.token) {
-          const res = await fetch(apiUrl, {
-            headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
-          });
-          if (res.ok) {
-            const payload = await res.json();
-            const decoded = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ''))));
-            cloudData = JSON.parse(decoded);
-          }
-        } else {
-          // Fallback public raw fetch if repo is public
-          const res = await fetch(rawUrl);
-          if (res.ok) cloudData = await res.json();
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('CYBERSELLER_KHATA_MOBILE_' + clean));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
         }
+      } catch (e) {}
+      return 'cs_' + clean;
+    }
 
-        if (cloudData && cloudData.agents) {
-          Object.keys(cloudData.agents).forEach(agId => {
-            rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudData.agents[agId]);
-          });
-          if (currentAgentId && rootDB.agents[currentAgentId]) {
-            appState = rootDB.agents[currentAgentId];
+    async function pullAgentFromCloudByPhone(phone, silent = true) {
+      const clean = (phone || '').replace(/\D/g, '').slice(-10);
+      if (!clean) return false;
+      const agId = normalizeAgentId(clean);
+      const syncHash = await computeMobileSyncHash(clean);
+      const blobMap = getCloudBlobMap();
+
+      // Primary cross-device cloud bucket keyed by mobile number hash (kvdb.io public bucket for Cyberseller)
+      const kvUrl = `https://kvdb.io/A9xK7mP2qR8vL4nW6tY3zB/${syncHash}`;
+      try {
+        const res = await fetch(kvUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const cloudWs = await res.json();
+          if (cloudWs && cloudWs.profile && cloudWs.profile.phone) {
+            rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudWs);
+            if (currentAgentId === agId) {
+              appState = rootDB.agents[agId];
+            }
+            await saveRootDBLocally();
+            renderSavedAgentsOnLogin();
+            if (!silent) showToast(`Restored data for +91 ${clean} from Cloud!`);
+            return true;
           }
-          await saveRootDBLocally();
-          renderSavedAgentsOnLogin();
-          if (!silent) showToast(`Synced ${Object.keys(rootDB.agents).length} agent account(s) from GitHub!`);
-          return true;
         }
-      } catch (err) {
-        console.warn('GitHub pull skipped/failed:', err);
+      } catch (err) {}
+
+      // Secondary fallback: local jsonblob id if stored on this browser
+      if (blobMap[agId]) {
+        try {
+          const res2 = await fetch(`https://jsonblob.com/api/jsonBlob/${blobMap[agId]}`, { cache: 'no-store' });
+          if (res2.ok) {
+            const cloudWs = await res2.json();
+            if (cloudWs && cloudWs.profile) {
+              rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudWs);
+              if (currentAgentId === agId) appState = rootDB.agents[agId];
+              await saveRootDBLocally();
+              return true;
+            }
+          }
+        } catch (e) {}
       }
       return false;
     }
 
-    async function pushAllAgentsToGitHub(silent = true) {
-      const cfg = getGitHubCfg();
-      if (!cfg || !cfg.owner || !cfg.repo || !cfg.token) return false;
+    async function pushAgentToCloudByPhone(silent = true) {
+      if (!currentAgentId || !appState || !appState.profile?.phone) return false;
+      const clean = appState.profile.phone.replace(/\D/g, '').slice(-10);
+      if (!clean) return false;
 
-      const filePath = 'Cyberseller_AllAgents_Database.json';
-      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${filePath}`;
-      const headers = {
-        'Authorization': `Bearer ${cfg.token}`,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-
-      const moreStatus = document.getElementById('ghMoreStatus');
+      const syncHash = await computeMobileSyncHash(clean);
+      const kvUrl = `https://kvdb.io/A9xK7mP2qR8vL4nW6tY3zB/${syncHash}`;
       const headerDot = document.getElementById('headerSyncDot');
+      const moreStatus = document.getElementById('cloudMoreStatus');
       if (headerDot) headerDot.textContent = '⏳';
 
       try {
-        let sha = null;
-        const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha;
-          // Merge latest cloud agents before pushing so two agents never overwrite each other
-          try {
-            const decoded = decodeURIComponent(escape(atob(existing.content.replace(/\n/g, ''))));
-            const cloudObj = JSON.parse(decoded);
-            if (cloudObj && cloudObj.agents) {
-              Object.keys(cloudObj.agents).forEach(agId => {
-                rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudObj.agents[agId]);
-              });
-              if (currentAgentId && rootDB.agents[currentAgentId]) {
-                appState = rootDB.agents[currentAgentId];
-              }
+        // Pull & merge first so concurrent edits on mobile & PC never overwrite each other
+        try {
+          const getRes = await fetch(kvUrl, { cache: 'no-store' });
+          if (getRes.ok) {
+            const existingWs = await getRes.json();
+            if (existingWs && existingWs.profile) {
+              appState = mergeAgentWorkspaces(appState, existingWs);
+              rootDB.agents[currentAgentId] = appState;
             }
-          } catch (e) {}
-        }
+          }
+        } catch (e) {}
 
-        rootDB.updatedAt = new Date().toISOString();
-        const jsonStr = JSON.stringify(rootDB, null, 2);
-        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
-
-        const putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({
-            message: `Auto-Sync Multi-Agent Khata (${Object.keys(rootDB.agents).length} agents) - ${new Date().toISOString()}`,
-            content: contentB64,
-            ...(sha ? { sha } : {})
-          })
+        const putRes = await fetch(kvUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState)
         });
 
-        if (!putRes.ok) throw new Error('GitHub PUT failed');
+        if (!putRes.ok) throw new Error('Cloud sync HTTP error');
 
         await saveRootDBLocally();
         const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         if (headerDot) headerDot.textContent = '☁️';
         if (moreStatus) {
-          moreStatus.textContent = `✅ Auto-Synced all ${Object.keys(rootDB.agents).length} agent(s) to GitHub at ${t}`;
-          moreStatus.className = 'text-[10px] text-center text-emerald-600 font-bold';
+          moreStatus.textContent = `✅ Synced (+91 ${clean}) at ${t}`;
+          moreStatus.className = 'text-[11px] font-bold text-emerald-600';
         }
-        const badge = document.getElementById('ghMoreBadge');
-        if (badge) { badge.textContent = 'Synced'; badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold'; }
-        if (!silent) showToast('All agent data synced to GitHub Server!');
+        if (!silent) showToast(`Cloud synced for +91 ${clean}!`);
         return true;
       } catch (err) {
-        if (headerDot) headerDot.textContent = '⚠️';
+        if (headerDot) headerDot.textContent = '💾';
         if (moreStatus) {
-          moreStatus.textContent = '⚠️ GitHub sync failed. Verify Repo & Token permissions.';
-          moreStatus.className = 'text-[10px] text-center text-rose-600 font-bold';
+          moreStatus.textContent = '💾 Saved offline (will auto-sync when online)';
+          moreStatus.className = 'text-[11px] font-semibold text-slate-500';
         }
-        if (!silent) showToast('GitHub sync failed. Check Username, Repo & Token.');
+        if (!silent) showToast('Saved offline! Will auto-sync when internet connects.');
         return false;
       }
     }
 
-    async function syncNowWithGitHub(notify = false) {
-      const cfg = getGitHubCfg();
-      if (!cfg || !cfg.token) {
-        refreshUI(notify);
-        if (notify) showToast('Local data refreshed! Connect GitHub Token in More tab for cloud sync.');
-        return;
-      }
-      if (notify) showToast('Syncing with GitHub Cloud...');
-      await pullAllAgentsFromGitHub(true);
-      await pushAllAgentsToGitHub(!notify);
+    async function syncNowWithCloud(notify = false) {
+      if (!currentAgentId || !appState?.profile?.phone) return;
+      if (notify) showToast('Syncing account data...');
+      await pullAgentFromCloudByPhone(appState.profile.phone, true);
+      await pushAgentToCloudByPhone(!notify);
       refreshUI(false);
-    }
-
-    async function saveGitHubConfigFromLogin() {
-      const owner = document.getElementById('loginGhOwner').value.trim();
-      const repo = document.getElementById('loginGhRepo').value.trim();
-      const token = document.getElementById('loginGhToken').value.trim();
-      if (!owner || !repo || !token) return showToast('Enter GitHub Username, Repo Name & Token!');
-      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, token }));
-      populateGitHubInputsUI();
-      showToast('Connecting to GitHub Server...');
-      const ok = await pullAllAgentsFromGitHub(false);
-      if (!ok) await pushAllAgentsToGitHub(false);
-    }
-
-    async function saveGitHubConfigFromMore() {
-      const owner = document.getElementById('moreGhOwner').value.trim();
-      const repo = document.getElementById('moreGhRepo').value.trim();
-      const token = document.getElementById('moreGhToken').value.trim();
-      if (!owner || !repo || !token) return showToast('Enter GitHub Username, Repo Name & Token!');
-      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, token }));
-      populateGitHubInputsUI();
-      await syncNowWithGitHub(true);
     }
 
     // ==================== SAVE ROOT DB LOCALLY + TRIGGER CLOUD SYNC ====================
@@ -1261,7 +1276,7 @@
       await saveRootDBLocally();
       clearTimeout(ghPushDebounceTimer);
       ghPushDebounceTimer = setTimeout(() => {
-        pushAllAgentsToGitHub(true);
+        pushAgentToCloudByPhone(true);
       }, 1200);
     }
 
@@ -1320,8 +1335,7 @@
         }
       } catch (e) {}
 
-      populateGitHubInputsUI();
-      await pullAllAgentsFromGitHub(true);
+      
 
       const savedActiveId = localStorage.getItem(ACTIVE_AGENT_KEY);
       if (savedActiveId && rootDB.agents[savedActiveId] && rootDB.agents[savedActiveId].profile?.name) {
@@ -1330,6 +1344,8 @@
         showAgentLoginScreen();
       }
 
+      await setColorMode(localStorage.getItem('cyberseller_color_mode') || 'light', true);
+      await toggleAnimationsEffect(localStorage.getItem('cyberseller_anim_enabled') !== '0', true);
       updateISTClock();
       setInterval(updateISTClock, 1000);
       registerOfflinePWA();
@@ -1373,17 +1389,23 @@
       }).join('');
     }
 
-    function onLoginPhoneInput() {
-      const phone = document.getElementById('setupPhone').value.trim();
+    async function onLoginPhoneInput() {
+      const phone = document.getElementById('setupPhone').value.replace(/\D/g, '').slice(0, 10);
       const agId = normalizeAgentId(phone);
-      const existing = rootDB.agents[agId];
       const nameInput = document.getElementById('setupName');
       const btn = document.getElementById('loginSubmitBtn');
+
+      if (phone.length === 10 && !rootDB.agents[agId]) {
+        btn.textContent = 'Checking Cloud Backup...';
+        await pullAgentFromCloudByPhone(phone, true);
+      }
+
+      const existing = rootDB.agents[agId];
       if (existing && existing.profile?.name) {
         nameInput.value = existing.profile.name;
-        btn.textContent = `Login as ${existing.profile.name} →`;
+        btn.textContent = `Login (${existing.profile.name})`;
       } else {
-        btn.textContent = 'Login / Create Agent Khata';
+        btn.textContent = 'Login';
       }
     }
 
@@ -1394,7 +1416,12 @@
       if (!phone || !name) return;
 
       const agId = normalizeAgentId(phone);
+      showToast('Checking & restoring account data...');
+      await pullAgentFromCloudByPhone(phone, true);
+
+      let isFirstTimeNewUser = false;
       if (!rootDB.agents[agId]) {
+        isFirstTimeNewUser = true;
         rootDB.agents[agId] = createEmptyAgentWorkspace({
           name,
           phone,
@@ -1404,7 +1431,8 @@
           customQrDataUrl: ''
         });
       } else {
-        rootDB.agents[agId].profile.name = name;
+        // Keep existing profile name if restored from cloud, or update if user typed a new one
+        if (!rootDB.agents[agId].profile.name) rootDB.agents[agId].profile.name = name;
         rootDB.agents[agId].profile.phone = phone;
       }
 
@@ -1419,12 +1447,28 @@
       if (appState.theme) {
         await applyAppTheme(appState.theme, true);
       }
+      const savedMode = appState.colorMode || localStorage.getItem('cyberseller_color_mode') || 'light';
+      await setColorMode(savedMode, true);
+      const savedAnim = appState.animationsEnabled !== undefined
+        ? appState.animationsEnabled
+        : (localStorage.getItem('cyberseller_anim_enabled') !== '0');
+      await toggleAnimationsEffect(savedAnim, true);
       document.getElementById('setupScreen').classList.add('hidden');
       refreshUI(false);
 
       if (shouldSync) {
         await persistState();
         showToast(`Logged in as ${appState.profile.name}!`);
+      }
+
+      if (typeof isFirstTimeNewUser !== 'undefined' && isFirstTimeNewUser) {
+        const welcomeLinkKey = 'cyberseller_wa_welcome_opened_v1';
+        if (!localStorage.getItem(welcomeLinkKey)) {
+          localStorage.setItem(welcomeLinkKey, '1');
+          try {
+            window.open('https://chat.whatsapp.com/DvI8Ji7UBiyCEJNk3BZTMl', '_blank', 'noopener,noreferrer');
+          } catch (e) {}
+        }
       }
 
       // Request camera permission ONLY AFTER agent has logged in
@@ -1573,14 +1617,14 @@
       document.getElementById('tab-' + tab).classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('text-[#1A2B7B]');
-        btn.classList.add('text-slate-400');
+        btn.classList.remove('text-[#1A2B7B]', 'bg-indigo-50/80', 'font-extrabold');
+        btn.classList.add('text-slate-500');
       });
       const navTarget = tab === 'customer-detail' ? 'khata' : tab;
       const activeBtn = document.getElementById('nav-' + navTarget);
       if (activeBtn) {
-        activeBtn.classList.remove('text-slate-400');
-        activeBtn.classList.add('text-[#1A2B7B]');
+        activeBtn.classList.remove('text-slate-500');
+        activeBtn.classList.add('text-[#1A2B7B]', 'bg-indigo-50/80', 'font-extrabold');
       }
       refreshUI(false);
     }
@@ -1799,7 +1843,7 @@
 
     function openCustomerDetail(id) {
       activeCustomerId = id;
-      cdFilter = 'all';
+      setCdFilter('today');
       switchTab('customer-detail');
     }
 
@@ -1860,19 +1904,45 @@
 
       box.innerHTML = entries.map(entry => {
         const isDebit = entry.type === 'debit';
+        const linkedTicket = entry.ticketId ? appState.tickets.find(t => t.id === entry.ticketId) : null;
+
+        let titleHtml = `<h4 class="font-extrabold text-xs text-slate-900 truncate">${entry.note || (isDebit ? 'Debit entry' : 'Credit entry (customer jama)')}</h4>`;
+        let badgesHtml = '';
+
+        if (linkedTicket) {
+          const routeText = (linkedTicket.from && linkedTicket.to) ? `${linkedTicket.from} → ${linkedTicket.to}` : 'Railway Ticket';
+          const trainNoText = linkedTicket.trainNo ? ` • ${linkedTicket.trainNo}` : '';
+          const trainNameText = linkedTicket.trainName ? `<p class="text-[11px] font-bold text-slate-700 truncate mt-0.5">${linkedTicket.trainName}</p>` : '';
+          const jDateFormatted = linkedTicket.journeyDate
+            ? linkedTicket.journeyDate.split('-').reverse().join('/')
+            : '-';
+          const clsText = linkedTicket.cls || '-';
+          const quotaText = linkedTicket.quota || 'GN';
+
+          titleHtml = `<h4 class="font-extrabold text-xs text-slate-900 truncate">${routeText}${trainNoText}</h4>${trainNameText}`;
+          badgesHtml = `
+            <div class="flex flex-wrap items-center gap-1 mt-1">
+              <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">${clsText}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-extrabold">${quotaText}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">📅 ${jDateFormatted}</span>
+            </div>
+          `;
+        }
+
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg ${isDebit ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center font-bold text-sm mt-0.5">
+                <div class="w-8 h-8 rounded-lg ${isDebit ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center font-bold text-sm mt-0.5 shrink-0">
                   ${isDebit ? '↑' : '↓'}
                 </div>
                 <div class="min-w-0">
-                  <h4 class="font-extrabold text-xs text-slate-900 truncate">${entry.note || (isDebit ? 'Debit entry' : 'Credit entry (customer jama)')}</h4>
-                  <p class="text-[10px] text-slate-400 mt-0.5">🕒 ${formatISTDateTime(entry.createdAt)} • ${entry.mode || 'TICKET'}</p>
+                  ${titleHtml}
+                  ${badgesHtml}
+                  <p class="text-[10px] text-slate-400 mt-1">🕒 ${formatISTDateTime(entry.createdAt)}</p>
                 </div>
               </div>
-              <div class="text-right whitespace-nowrap">
+              <div class="text-right whitespace-nowrap shrink-0">
                 <p class="text-sm font-extrabold ${isDebit ? 'text-rose-600' : 'text-emerald-600'}">${isDebit ? '- ₹' : '+ ₹'} ${formatMoney(entry.amount)}</p>
                 <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isDebit ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}">
                   ${isDebit ? 'UDHAR (GAVE)' : 'JAMA (GOT)'}
@@ -1880,7 +1950,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
-              <span class="text-slate-400 font-semibold">${entry.ticketId ? 'Railway Ticket Entry' : (isDebit ? 'Udhar / Debit Entry' : 'Jama / Payment Entry')}</span>
+              <span class="text-slate-400 font-semibold">${linkedTicket ? `${linkedTicket.paxCount || 1} Pax` : (isDebit ? 'Udhar / Debit Entry' : 'Jama / Payment Entry')}</span>
               <div class="flex items-center gap-1.5">
                 ${entry.ticketId ? `<button onclick="openEditTicketModal('${entry.ticketId}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">✏️ Edit Ticket</button>` : ''}
                 ${isDebit ? `<button onclick="quickSettleEntry('${entry.id}', ${entry.amount})" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">↓ Jama</button>` : ''}
@@ -1903,6 +1973,14 @@
         active.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-700');
         active.classList.add('bg-amber-500', 'text-white');
       }
+      const customBar = document.getElementById('ticketCustomDateBar');
+      const customInput = document.getElementById('ticketCustomDateInput');
+      if (f === 'custom') {
+        customBar.classList.remove('hidden');
+        if (!customInput.value) customInput.value = getISTDateParts().dateStr;
+      } else {
+        customBar.classList.add('hidden');
+      }
       renderTicketsList();
     }
 
@@ -1910,7 +1988,11 @@
       const box = document.getElementById('ticketsListContainer');
       const q = (document.getElementById('ticketSearch').value || '').toLowerCase().trim();
       const sort = document.getElementById('ticketSort').value;
-      const { dateStr: todayStr, monthStr } = getISTDateParts();
+      const now = new Date();
+      const { dateStr: todayStr, monthStr } = getISTDateParts(now);
+      const { dateStr: yesterdayStr } = getISTDateParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+      const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
+      const customSelectedDate = document.getElementById('ticketCustomDateInput')?.value || '';
 
       let list = appState.tickets.filter(t => {
         const cust = appState.customers.find(c => c.id === t.customerId);
@@ -1922,7 +2004,10 @@
         if (!matchQ) return false;
         const p = getISTDateParts(t.createdAt);
         if (ticketDateFilter === 'today') return p.dateStr === todayStr;
+        if (ticketDateFilter === 'yesterday') return p.dateStr === yesterdayStr;
+        if (ticketDateFilter === '7days') return p.dateStr >= sevenDaysAgoStr && p.dateStr <= todayStr;
         if (ticketDateFilter === 'month') return p.monthStr === monthStr;
+        if (ticketDateFilter === 'custom' && customSelectedDate) return p.dateStr === customSelectedDate;
         return true;
       });
 
@@ -2039,6 +2124,31 @@
     }
 
     // ==================== CUSTOMER & TRANSACTION CRUD ====================
+    async function pickPhoneContactForCustomer(target) {
+      const nameEl = document.getElementById(target === 'quick' ? 'quickCustName' : 'custNameInput');
+      const phoneEl = document.getElementById(target === 'quick' ? 'quickCustPhone' : 'custPhoneInput');
+
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (contacts && contacts.length > 0) {
+            const c = contacts[0];
+            const pickedName = (c.name && c.name[0]) ? c.name[0].trim() : '';
+            const rawTel = (c.tel && c.tel[0]) ? c.tel[0] : '';
+            const cleanTel = rawTel.replace(/\D/g, '').slice(-10);
+            if (pickedName && nameEl && !nameEl.value.trim()) nameEl.value = pickedName;
+            if (cleanTel && phoneEl) phoneEl.value = cleanTel;
+            showToast(`Contact selected: ${pickedName || cleanTel}`);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      showToast('Phone Contact Picker works on mobile Chrome (HTTPS). Enter number manually or paste from clipboard.');
+      if (phoneEl) phoneEl.focus();
+    }
+
     function openNewCustomerModal() {
       document.getElementById('custModalTitle').textContent = 'New Customer';
       document.getElementById('editCustId').value = '';
@@ -2348,6 +2458,32 @@
         baseFare = parseFloat(qrTicketFare[1].replace(/,/g, '')) || 0;
       }
 
+      // 8. Quota (GN, TQ, PT, SS, LD)
+      let quota = 'GN';
+      const qrQuotaMatch = normalizedForKv.match(/\bQuota\s*[:\-]?\s*([^\n,]+)/i);
+      if (qrQuotaMatch) {
+        const qParen = qrQuotaMatch[1].match(/\((TQ|PT|GN|SS|LD|HP|DF|FT)\)/i);
+        if (qParen) {
+          quota = qParen[1].toUpperCase();
+        } else if (/PREMIUM\s*TATKAL|\bPT\b/i.test(qrQuotaMatch[1])) {
+          quota = 'PT';
+        } else if (/TATKAL|\bTQ\b/i.test(qrQuotaMatch[1])) {
+          quota = 'TQ';
+        } else if (/LOWER\s*BERTH|SENIOR|\bSS\b/i.test(qrQuotaMatch[1])) {
+          quota = 'SS';
+        } else if (/LADIES|\bLD\b/i.test(qrQuotaMatch[1])) {
+          quota = 'LD';
+        } else if (/GENERAL|\bGN\b/i.test(qrQuotaMatch[1])) {
+          quota = 'GN';
+        }
+      } else {
+        const ersQuota = normalizedForKv.match(/\b(?:TATKAL\s*\(TQ\)|PREMIUM\s*TATKAL\s*\(PT\)|GENERAL\s*\(GN\)|LOWER\s*BERTH[^\n]*\(SS\)|LADIES\s*\(LD\))/i);
+        if (ersQuota) {
+          const qp = ersQuota[0].match(/\(([A-Z]{2})\)/i);
+          if (qp) quota = qp[1].toUpperCase();
+        }
+      }
+
       return {
         pnr,
         trainNo,
@@ -2356,6 +2492,7 @@
         from,
         to,
         cls,
+        quota,
         passengers,
         paxCount: Math.max(1, passengers.length),
         baseFare,
@@ -2474,6 +2611,7 @@
             from: qrParsed.from || pdfParsed.from,
             to: qrParsed.to || pdfParsed.to,
             cls: qrParsed.cls || pdfParsed.cls,
+            quota: (qrParsed.quota && qrParsed.quota !== 'GN') ? qrParsed.quota : (pdfParsed.quota || qrParsed.quota || 'GN'),
             passengers: qrParsed.passengers.length ? qrParsed.passengers : pdfParsed.passengers,
             paxCount: Math.max(qrParsed.paxCount, pdfParsed.paxCount),
             baseFare: qrParsed.baseFare || pdfParsed.baseFare,
@@ -2584,12 +2722,14 @@
         editCloseBtn.classList.add('flex');
         submitBtn.textContent = 'Update Ticket & Khata';
         document.getElementById('extractedPnrsBox').classList.add('hidden');
+        document.getElementById('scannerActionButtonsRow').classList.add('hidden');
       } else {
         titleEl.textContent = 'Scan QR / PDF';
         mediaBtns.classList.remove('hidden');
         editCloseBtn.classList.add('hidden');
         editCloseBtn.classList.remove('flex');
         submitBtn.textContent = 'Save Ticket & Update Khata';
+        document.getElementById('scannerActionButtonsRow').classList.remove('hidden');
       }
     }
 
@@ -2629,6 +2769,7 @@
       document.getElementById('tfFrom').value = t.from || '';
       document.getElementById('tfTo').value = t.to || '';
       document.getElementById('tfClass').value = t.cls || '';
+      document.getElementById('tfQuota').value = t.quota || 'GN';
       document.getElementById('tfFare').value = t.baseFare || 0;
       document.getElementById('tfPaxCount').value = t.paxCount || 1;
       document.getElementById('tfFeePerPax').value = t.feePerPax !== undefined ? t.feePerPax : 0;
@@ -2758,6 +2899,7 @@
       document.getElementById('tfFrom').value = item.from || '';
       document.getElementById('tfTo').value = item.to || '';
       document.getElementById('tfClass').value = item.cls || '';
+      document.getElementById('tfQuota').value = item.quota || 'GN';
       document.getElementById('tfFare').value = item.baseFare || 0;
       document.getElementById('tfPaxCount').value = item.paxCount || 1;
       document.getElementById('rawScannedPreview').textContent = item.rawText || '';
@@ -2866,6 +3008,7 @@
       const from = document.getElementById('tfFrom').value.trim().toUpperCase();
       const to = document.getElementById('tfTo').value.trim().toUpperCase();
       const cls = document.getElementById('tfClass').value.trim().toUpperCase();
+      const quota = (document.getElementById('tfQuota').value || 'GN').trim().toUpperCase();
       const baseFare = parseFloat(document.getElementById('tfFare').value) || 0;
       const paxCount = Math.max(1, parseInt(document.getElementById('tfPaxCount').value) || 1);
       const feePerPax = parseFloat(document.getElementById('tfFeePerPax').value) || 0;
@@ -2873,7 +3016,7 @@
 
       if (editingId) {
         await updateExistingTicketRecord(editingId, {
-          customerId, pnr, trainNo, trainName, journeyDate, from, to, cls,
+          customerId, pnr, trainNo, trainName, journeyDate, from, to, cls, quota,
           passengers: [...currentFormPassengers],
           paxCount, baseFare, feePerPax, paidAmount
         });
@@ -2885,7 +3028,7 @@
       }
 
       await commitTicketRecord({
-        customerId, pnr, trainNo, trainName, journeyDate, from, to, cls,
+        customerId, pnr, trainNo, trainName, journeyDate, from, to, cls, quota,
         passengers: [...currentFormPassengers],
         paxCount, baseFare, feePerPax, paidAmount
       });
@@ -2969,6 +3112,7 @@
           from: item.from,
           to: item.to,
           cls: item.cls,
+          quota: item.quota || 'GN',
           passengers: item.passengers || [],
           paxCount: item.paxCount || 1,
           baseFare: item.baseFare || 0,
@@ -3478,6 +3622,49 @@
         appState.theme = themeKey;
         await persistState();
         showToast(`Theme changed to ${t.label}`);
+      }
+    }
+
+    async function setColorMode(mode, skipSave = false) {
+      const isDark = mode === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      const lightBtn = document.getElementById('modeBtn-light');
+      const darkBtn = document.getElementById('modeBtn-dark');
+      if (lightBtn && darkBtn) {
+        if (isDark) {
+          darkBtn.className = 'py-2 px-3 rounded-lg bg-[#1A2B7B] theme-bg text-white shadow-2xs text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
+          lightBtn.className = 'py-2 px-3 rounded-lg text-slate-400 text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
+        } else {
+          lightBtn.className = 'py-2 px-3 rounded-lg bg-white text-slate-900 shadow-2xs text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
+          darkBtn.className = 'py-2 px-3 rounded-lg text-slate-600 text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
+        }
+      }
+      if (!skipSave) {
+        appState.colorMode = mode;
+        localStorage.setItem('cyberseller_color_mode', mode);
+        await persistState();
+        showToast(isDark ? '🌙 Dark Mode enabled' : '☀️ Light Mode enabled');
+      }
+    }
+
+    async function toggleAnimationsEffect(forceState = null, skipSave = false) {
+      const nextState = forceState !== null ? Boolean(forceState) : !document.body.classList.contains('anim-enabled');
+      document.body.classList.toggle('anim-enabled', nextState);
+      const btn = document.getElementById('animToggleBtn');
+      if (btn) {
+        if (nextState) {
+          btn.textContent = '✨ ON';
+          btn.className = 'px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-2xs transition';
+        } else {
+          btn.textContent = 'OFF';
+          btn.className = 'px-3.5 py-1.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-extrabold transition';
+        }
+      }
+      if (!skipSave) {
+        appState.animationsEnabled = nextState;
+        localStorage.setItem('cyberseller_anim_enabled', nextState ? '1' : '0');
+        await persistState();
+        showToast(nextState ? '✨ Animations enabled!' : 'Animations turned off');
       }
     }
 
