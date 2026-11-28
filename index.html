@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1A2B7B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CYBERSELLER AGENT - Railway Agent Khata</title>
+  <!-- Tailwind CSS, jsQR, QRCodeJS, html2pdf.js, PDF.js, and Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-primary: #1A2B7B;
+      --brand-dark: #111D5E;
+      --brand-accent: #4F46E5;
+      --brand-soft: #EEF2FF;
+      --app-bg: #F3F5F9;
+    }
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { background-color: #E2E8F0; color: #1E293B; overflow-x: hidden; }
+    #appShell { background-color: var(--app-bg); }
+    .theme-bg { background-color: var(--brand-primary) !important; }
+    .theme-text { color: var(--brand-primary) !important; }
+    .theme-border { border-color: var(--brand-primary) !important; }
+    .theme-accent-bg { background-color: var(--brand-accent) !important; }
+    .theme-accent-text { color: var(--brand-accent) !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        max-width: 210mm;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+  <div id="appShell" class="w-full max-w-[440px] bg-[#F3F5F9] min-h-screen shadow-2xl relative flex flex-col pb-24">
+
+    <!-- ==================== FIRST TIME SETUP SCREEN ==================== -->
+    <div id="setupScreen" class="hidden fixed inset-0 z-50 bg-[#1A2B7B] theme-bg flex items-center justify-center p-5">
+      <div class="w-full max-w-[400px] bg-white rounded-3xl p-6 shadow-2xl">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1A2B7B] text-white flex items-center justify-center font-extrabold text-xl shadow-md">🚆</div>
+          <div>
+            <h1 class="text-xl font-extrabold text-[#1A2B7B] tracking-tight">CYBERSELLER AGENT</h1>
+            <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Railway Agent Khata Setup</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mb-5 leading-relaxed">Set up your agent account to get started. All ledger and ticket data stays safely stored offline on your device.</p>
+        <form id="setupForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Agent / Business Name *</label>
+            <input type="text" id="setupName" required placeholder="Enter your name or agency name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
+            <input type="tel" id="setupPhone" required maxlength="10" placeholder="Enter 10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#1A2B7B] hover:bg-blue-900 text-white font-bold text-sm shadow-lg transition mt-2">
+            Start & Open Khata
+          </button>
+        </form>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+          <label class="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">
+            Or restore from an existing Backup (.json) file
+            <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOP STICKY HEADER ==================== -->
+    <header class="bg-[#1A2B7B] theme-bg text-white px-4 pt-3.5 pb-3 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-lg">🚆</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-base tracking-wide leading-none">CYBERSELLER AGENT</h1>
+            </div>
+            <p class="text-[10px] font-bold text-amber-300 tracking-wider mt-0.5 uppercase">RAILWAY AGENT KHATA</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="installBtnHeader" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-[11px] font-extrabold shadow">
+            📲 Install
+          </button>
+          <button onclick="openScannerModal('qr')" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold flex items-center gap-1">
+            <span>🌐</span> <span id="headerAgentBadge">Offline</span>
+          </button>
+          <button onclick="refreshUI(true)" title="Sync & Refresh" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
+            🔄
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[400px] bg-emerald-50 border border-emerald-300 text-emerald-900 px-3.5 py-2.5 rounded-2xl shadow-lg flex items-start justify-between gap-2">
+      <div class="flex items-start gap-2 text-xs font-semibold">
+        <span class="text-emerald-600 text-base leading-none mt-0.5">✅</span>
+        <span id="toastMsg">Success</span>
+      </div>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-slate-700 font-bold text-sm leading-none">✕</button>
+    </div>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-1 px-3.5 pt-3.5 space-y-3.5">
+
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="space-y-3">
+        <!-- RED CARD: YOU WILL GET -->
+        <div onclick="switchTab('khata')" class="cursor-pointer rounded-2xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white p-4 shadow-md flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider opacity-90">YOU WILL GET (LENA HAI)</p>
+            <h2 id="homeLenaHai" class="text-3xl font-extrabold mt-1 tracking-tight">₹ 0.00</h2>
+            <p class="text-[11px] opacity-85 mt-1">Pending from customers</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">↘</div>
+        </div>
+
+        <!-- GREEN CARD: YOU WILL GIVE -->
+        <div onclick="switchTab('khata')" class="cursor-pointer rounded-2xl bg-gradient-to-r from-[#059669] to-[#047857] text-white p-4 shadow-md flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider opacity-90">YOU WILL GIVE (DENA HAI)</p>
+            <h2 id="homeDenaHai" class="text-3xl font-extrabold mt-1 tracking-tight">₹ 0.00</h2>
+            <p class="text-[11px] opacity-85 mt-1">Advance customer credits</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">↗</div>
+        </div>
+
+        <!-- WHITE CARD: TOTAL PROFIT -->
+        <div onclick="switchTab('more')" class="cursor-pointer rounded-2xl bg-white border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TOTAL PROFIT</p>
+            <h2 id="homeTotalProfit" class="text-2xl font-extrabold text-emerald-600 mt-0.5">₹ 0.00</h2>
+            <p id="homeTodayProfit" class="text-[11px] text-slate-500 mt-0.5">Today: + ₹ 0.00</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-lg">₹</div>
+        </div>
+
+        <!-- ORANGE CARD: PENDING REFUNDS -->
+        <div onclick="openRefundModal()" class="cursor-pointer rounded-2xl bg-gradient-to-r from-[#D97706] to-[#B45309] text-white p-4 shadow-md flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider opacity-90">PENDING REFUNDS</p>
+            <h2 id="homePendingRefund" class="text-2xl font-extrabold mt-0.5">₹ 0.00</h2>
+            <p id="homeFailedCount" class="text-[11px] opacity-90 mt-0.5">0 failed ticket(s) to recover</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">⚠️</div>
+        </div>
+
+        <!-- QUICK ACTIONS & OPERATIONS -->
+        <div>
+          <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">QUICK ACTIONS & OPERATIONS</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openScannerModal('qr')" class="rounded-2xl bg-[#059669] hover:bg-emerald-700 text-white p-3.5 flex items-center gap-2.5 shadow-sm text-left active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">📷</div>
+              <div>
+                <div class="font-bold text-sm leading-tight">Scan QR</div>
+                <div class="text-[10px] opacity-85">Instant QR Scan</div>
+              </div>
+            </button>
+
+            <button onclick="openScannerModal('pdf')" class="rounded-2xl bg-[#4F46E5] hover:bg-indigo-700 text-white p-3.5 flex items-center gap-2.5 shadow-sm text-left active:scale-[0.98] transition">
+              <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">📄</div>
+              <div>
+                <div class="font-bold text-sm leading-tight">Upload PDF</div>
+                <div class="text-[10px] opacity-85">Read PDF QR Code</div>
+              </div>
+            </button>
+
+            <button onclick="openNewCustomerModal()" class="rounded-2xl bg-white border border-slate-200 p-3 flex items-center gap-2.5 shadow-sm text-left hover:bg-slate-50">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">👤+</div>
+              <div>
+                <div class="font-bold text-xs text-slate-800">New Customer</div>
+                <div class="text-[10px] text-slate-400">Add to Khatabook</div>
+              </div>
+            </button>
+
+            <button onclick="openFastTxModal('debit')" class="rounded-2xl bg-rose-50/70 border border-rose-100 p-3 flex items-center gap-2.5 text-left hover:bg-rose-50">
+              <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold">↗</div>
+              <div>
+                <div class="font-bold text-xs text-rose-700">Fast Debit</div>
+                <div class="text-[10px] text-rose-500">Udhaar / Due</div>
+              </div>
+            </button>
+
+            <button onclick="openFastTxModal('credit')" class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-3 flex items-center gap-2.5 text-left hover:bg-emerald-50">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">↘</div>
+              <div>
+                <div class="font-bold text-xs text-emerald-700">Fast Credit</div>
+                <div class="text-[10px] text-emerald-600">Jama / Received</div>
+              </div>
+            </button>
+
+            <button onclick="openRefundModal()" class="rounded-2xl bg-amber-50/70 border border-amber-100 p-3 flex items-center gap-2.5 text-left hover:bg-amber-50">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold">⚠️</div>
+              <div>
+                <div class="font-bold text-xs text-amber-800">Failed Tx (OCR)</div>
+                <div class="text-[10px] text-amber-600">Track Refunds</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- RECENT BOOKED TICKETS -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">🎟️ Recent Booked Tickets</h3>
+            <button onclick="switchTab('tickets')" id="homeViewAllBtn" class="text-xs font-bold text-indigo-600 hover:underline">View All (0) &gt;</button>
+          </div>
+          <div id="homeRecentTickets" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: KHATA ==================== -->
+      <section id="tab-khata" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 text-center">
+            <p class="text-[10px] font-extrabold text-rose-700 uppercase">YOU WILL GET (LENA HAI)</p>
+            <p id="khataLenaHai" class="text-xl font-extrabold text-rose-600 mt-0.5">₹ 0.00</p>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-center">
+            <p class="text-[10px] font-extrabold text-emerald-700 uppercase">YOU WILL GIVE (DENA HAI)</p>
+            <p id="khataDenaHai" class="text-xl font-extrabold text-emerald-600 mt-0.5">₹ 0.00</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <div class="flex-1 bg-white rounded-xl border border-slate-200 px-3 py-2 flex items-center gap-2">
+            <span class="text-slate-400 text-sm">🔍</span>
+            <input type="text" id="khataSearch" oninput="renderKhataList()" placeholder="Search name or mobile..." class="w-full text-xs font-semibold focus:outline-none bg-transparent" />
+          </div>
+          <select id="khataSort" onchange="renderKhataList()" class="bg-white rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-700 focus:outline-none">
+            <option value="latest">Latest First</option>
+            <option value="high_due">Highest Due</option>
+            <option value="name">Name A-Z</option>
+          </select>
+        </div>
+
+        <div id="khataCustomerList" class="space-y-2.5"></div>
+
+        <!-- Floating Add Customer Button -->
+        <button onclick="openNewCustomerModal()" class="fixed bottom-24 right-5 z-20 px-4 py-3.5 rounded-2xl bg-[#4F46E5] hover:bg-indigo-700 text-white font-extrabold shadow-xl flex items-center gap-1.5 text-sm">
+          👤+ Add
+        </button>
+      </section>
+
+      <!-- ==================== CUSTOMER DETAIL VIEW ==================== -->
+      <section id="tab-customer-detail" class="hidden space-y-3 pb-14">
+        <div class="bg-[#1A2B7B] theme-bg -mx-3.5 -mt-3.5 px-4 pt-3 pb-4 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button onclick="switchTab('khata')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold">←</button>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h2 id="cdName" class="font-extrabold text-base uppercase">CUSTOMER</h2>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-[9px] font-extrabold">VERIFIED</span>
+              </div>
+              <p id="cdSub" class="text-[11px] text-blue-200 mt-0.5">+91 0000000000 • ID #000000</p>
+            </div>
+          </div>
+          <button onclick="editCurrentCustomer()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs">✏️</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-rose-50 border border-rose-100 p-2">
+              <p class="text-[9px] font-bold text-rose-700 uppercase">TOTAL TICKETS<br>(YOU GAVE)</p>
+              <p id="cdTotalGave" class="text-sm font-extrabold text-rose-600 mt-1">Rs 0.00</p>
+              <p id="cdExtraTotal" class="text-[9px] text-slate-500">Extra: Rs 0</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-2">
+              <p class="text-[9px] font-bold text-emerald-700 uppercase">TOTAL RECEIVED<br>(YOU GOT)</p>
+              <p id="cdTotalGot" class="text-sm font-extrabold text-emerald-600 mt-1">Rs 0.00</p>
+              <p class="text-[9px] text-slate-500">Verified Payments</p>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-2">
+              <p class="text-[9px] font-bold text-amber-800 uppercase">NET BALANCE<br>DUE</p>
+              <p id="cdNetDue" class="text-sm font-extrabold text-amber-700 mt-1">Rs 0.00</p>
+              <p id="cdNetLabel" class="text-[9px] text-slate-500">Pending Due</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1">
+            <button onclick="setCdFilter('today')" id="cdFilter-today" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">Today</button>
+            <button onclick="setCdFilter('yesterday')" id="cdFilter-yesterday" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">Yesterday</button>
+            <button onclick="setCdFilter('7days')" id="cdFilter-7days" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold">7 Days</button>
+            <button onclick="setCdFilter('all')" id="cdFilter-all" class="cd-filter-btn py-1.5 px-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold">All Time</button>
+            <button onclick="deleteCurrentCustomer()" class="py-1.5 px-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-extrabold">Delete</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="shareCustomerWhatsApp()" class="py-2.5 px-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-sm">
+              💬 Send Text
+            </button>
+            <button onclick="downloadCustomerStatementPDF()" class="py-2.5 px-2 rounded-xl bg-[#1A2B7B] theme-bg hover:opacity-95 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-sm">
+              ⬇️ Download PDF
+            </button>
+            <button onclick="sendCustomerStatementPDF()" class="py-2.5 px-2 rounded-xl bg-[#25D366] hover:bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-sm">
+              📤 Send PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h3 id="cdLedgerTitle" class="text-xs font-extrabold text-slate-800">Khata & Tickets (0)</h3>
+          <span class="text-[10px] font-bold text-slate-400">Latest First</span>
+        </div>
+
+        <div id="cdLedgerList" class="space-y-2.5"></div>
+
+        <!-- Bottom Action Bar for Customer -->
+        <div class="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 z-20">
+          <button onclick="openCustomerTxModal('credit')" class="py-2.5 rounded-xl bg-[#059669] text-white text-xs font-extrabold">↓ You Got (JAMA)</button>
+          <button onclick="openScannerModal('qr', activeCustomerId)" class="py-2.5 rounded-xl bg-[#4F46E5] text-white text-xs font-extrabold">📷 QR / PDF</button>
+          <button onclick="openCustomerTxModal('debit')" class="py-2.5 rounded-xl bg-[#DC2626] text-white text-xs font-extrabold">↑ You Gave</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: TICKETS ==================== -->
+      <section id="tab-tickets" class="hidden space-y-3">
+        <div class="flex gap-2">
+          <div class="flex-1 bg-white rounded-xl border border-slate-200 px-3 py-2 flex items-center gap-2">
+            <span class="text-slate-400 text-sm">🔍</span>
+            <input type="text" id="ticketSearch" oninput="renderTicketsList()" placeholder="Search PNR, Customer, Train..." class="w-full text-xs font-semibold focus:outline-none bg-transparent" />
+          </div>
+          <select id="ticketSort" onchange="renderTicketsList()" class="bg-white rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-700 focus:outline-none">
+            <option value="latest">Latest First</option>
+            <option value="fare_high">Highest Fare</option>
+          </select>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setTicketDateFilter('all')" id="tFilter-all" class="t-filter-btn px-3 py-1.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap">📅 All Dates</button>
+          <button onclick="setTicketDateFilter('today')" id="tFilter-today" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">Today</button>
+          <button onclick="setTicketDateFilter('month')" id="tFilter-month" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">This Month</button>
+        </div>
+
+        <div class="bg-[#1A2B7B] theme-bg text-white px-3 py-1.5 rounded-xl flex items-center justify-between text-[11px] font-semibold">
+          <span id="liveIstClock">🕒 IST Live</span>
+          <span>Sorted by Date & Time</span>
+        </div>
+
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span id="ticketsShowingCount" class="text-slate-700">Showing 0 tickets</span>
+          <div>
+            <span class="text-indigo-600 mr-2">Sales: ₹ <span id="ticketsSalesTotal">0</span></span>
+            <span class="text-rose-600">Due: ₹ <span id="ticketsDueTotal">0</span></span>
+          </div>
+        </div>
+
+        <div id="ticketsListContainer" class="space-y-2.5"></div>
+
+        <button onclick="openScannerModal('qr')" class="fixed bottom-24 right-5 z-20 w-12 h-12 rounded-2xl bg-[#4F46E5] text-white text-2xl font-bold shadow-xl flex items-center justify-center">+</button>
+      </section>
+
+      <!-- ==================== TAB 5: MORE & ANALYTICS ==================== -->
+      <section id="tab-more" class="hidden space-y-3">
+        <!-- Agent Profile Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-indigo-50 text-[#1A2B7B] flex items-center justify-center font-extrabold text-lg">👤</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 id="profileName" class="font-extrabold text-sm text-slate-900">Agent</h3>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-extrabold">AGENT</span>
+                </div>
+                <p id="profilePhone" class="text-xs text-slate-600 font-semibold mt-0.5">📞 +91</p>
+              </div>
+            </div>
+            <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">✏️ Edit Profile</button>
+          </div>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+            <span id="profileEmail">No email set</span>
+            <span id="profileStats">Total Tickets: 0 • Total Pax: 0</span>
+          </div>
+          <div id="profileMetaRow" class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-indigo-700">
+            <span id="profileFeeBadge">Default Fee/Pax: ₹ 0</span>
+            <span id="profileUpiBadge">UPI: Not set</span>
+          </div>
+        </div>
+
+        <!-- Analytics Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-xs font-extrabold text-[#1A2B7B] theme-text">📊 Cyberseller Hisab & Analytics</h3>
+            <p class="text-[10px] text-slate-500">Filter by Today, Yesterday, Last 7 Days, 1 Month or All Time</p>
+          </div>
+          <div class="grid grid-cols-5 gap-1">
+            <button onclick="setAnalyticsMode('today')" id="anMode-today" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">Today</button>
+            <button onclick="setAnalyticsMode('yesterday')" id="anMode-yesterday" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">Yesterday</button>
+            <button onclick="setAnalyticsMode('7days')" id="anMode-7days" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">Last 7D</button>
+            <button onclick="setAnalyticsMode('month')" id="anMode-month" class="an-mode-btn py-1.5 px-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold leading-tight">1 Month</button>
+            <button onclick="setAnalyticsMode('all')" id="anMode-all" class="an-mode-btn py-1.5 px-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold leading-tight">All Time</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <p class="text-[9px] font-bold text-slate-500 uppercase">TICKETS BOOKED</p>
+              <p id="anTickets" class="text-base font-extrabold text-slate-900 mt-0.5">0 Tickets</p>
+            </div>
+            <div class="rounded-xl bg-purple-50 border border-purple-100 p-2.5">
+              <p class="text-[9px] font-bold text-purple-700 uppercase">TOTAL PAX (PASSENGERS)</p>
+              <p id="anPax" class="text-base font-extrabold text-purple-700 mt-0.5">0 Pax</p>
+            </div>
+            <div class="rounded-xl bg-blue-50 border border-blue-100 p-2.5">
+              <p class="text-[9px] font-bold text-blue-700 uppercase">TICKET AMOUNT</p>
+              <p id="anAmount" class="text-base font-extrabold text-blue-800 mt-0.5">₹ 0</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-2.5">
+              <p class="text-[9px] font-bold text-emerald-700 uppercase">TICKET PROFIT</p>
+              <p id="anProfit" class="text-base font-extrabold text-emerald-600 mt-0.5">₹ 0</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50/60 border border-emerald-100 p-2.5">
+              <p class="text-[9px] font-bold text-emerald-700 uppercase">RECEIVED (JAMA)</p>
+              <p id="anReceived" class="text-base font-extrabold text-emerald-600 mt-0.5">₹ 0</p>
+            </div>
+            <div class="rounded-xl bg-rose-50 border border-rose-100 p-2.5">
+              <p class="text-[9px] font-bold text-rose-700 uppercase">DUE (LENA HAI)</p>
+              <p id="anDue" class="text-base font-extrabold text-rose-600 mt-0.5">₹ 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- THEME SETTINGS -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-800">🎨 App Theme & Appearance</h3>
+              <p class="text-[10px] text-slate-500">Choose your preferred color theme</p>
+            </div>
+            <span id="activeThemeLabel" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">Classic Navy</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="applyAppTheme('navy')" data-theme-btn="navy" class="theme-choice-btn p-2 rounded-xl border-2 border-[#1A2B7B] bg-slate-50 flex items-center gap-2 text-left">
+              <span class="w-4 h-4 rounded-full bg-[#1A2B7B] shrink-0"></span>
+              <span class="text-[11px] font-extrabold text-slate-800">Navy</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('emerald')" data-theme-btn="emerald" class="theme-choice-btn p-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-left">
+              <span class="w-4 h-4 rounded-full bg-[#065F46] shrink-0"></span>
+              <span class="text-[11px] font-extrabold text-slate-800">Emerald</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('purple')" data-theme-btn="purple" class="theme-choice-btn p-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-left">
+              <span class="w-4 h-4 rounded-full bg-[#4C1D95] shrink-0"></span>
+              <span class="text-[11px] font-extrabold text-slate-800">Royal</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('crimson')" data-theme-btn="crimson" class="theme-choice-btn p-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-left">
+              <span class="w-4 h-4 rounded-full bg-[#9F1239] shrink-0"></span>
+              <span class="text-[11px] font-extrabold text-slate-800">Crimson</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('slate')" data-theme-btn="slate" class="theme-choice-btn p-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-left">
+              <span class="w-4 h-4 rounded-full bg-[#0F172A] shrink-0"></span>
+              <span class="text-[11px] font-extrabold text-slate-800">Dark Slate</span>
+            </button>
+            <button type="button" onclick="applyAppTheme('teal')" data-theme-btn="teal" class="theme-choice-btn p-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-left">
+              <span class="w-4 h-4 rounded-full bg-[#115E59] shrink-0"></span>
+              <span class="text-[11px] font-extrabold text-slate-800">Teal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- OFFLINE MOBILE & PC FOLDER AUTO-BACKUP -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-800">💾 Auto Folder Backup (Mobile & PC)</h3>
+              <p class="text-[10px] text-slate-500">Every change auto-saves directly to your chosen folder/file</p>
+            </div>
+            <span id="autoSyncBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Ready</span>
+          </div>
+
+          <button onclick="linkFolderOrFileAutoSync()" id="pcSyncBtn" class="w-full py-2.5 px-3 rounded-xl bg-[#1A2B7B] theme-bg text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+            📂 Select Folder / Backup File (Auto-Save)
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportBackupJSON()" class="py-2 px-3 rounded-xl bg-[#059669] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+              ⬇️ Manual Backup
+            </button>
+            <label class="py-2 px-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              ⬆️ Restore Backup
+              <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
+            </label>
+          </div>
+
+          <p id="pcSyncStatus" class="text-[10px] text-center text-slate-500 font-semibold">Dual Local Storage (IndexedDB + LocalStorage) Active</p>
+        </div>
+
+        <!-- FACTORY RESET -->
+        <div class="bg-white rounded-2xl border border-rose-200 p-3.5 shadow-sm">
+          <button onclick="factoryResetAll()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">
+            🗑️ Factory Reset All Data (Wipe & Restart Setup)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== SCANNER & TICKET AUTO-FILL MODAL ==================== -->
+    <div id="scannerModal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-2">
+      <div class="w-full max-w-[430px] bg-white rounded-3xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto space-y-3">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-base shrink-0">🎟️</span>
+            <h3 class="font-extrabold text-sm text-slate-900 truncate">Scan QR / PDF</h3>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleCameraBox(true)" class="h-8 px-2.5 rounded-xl bg-[#059669] text-white text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap">
+              <span>📷</span><span>Scan QR</span>
+            </button>
+            <label class="h-8 px-2.5 rounded-xl bg-[#4F46E5] text-white text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+              <span>📄</span><span>Upload PDF</span>
+              <input type="file" id="ticketPdfInput" accept="application/pdf,.pdf,image/*" multiple onchange="handleTicketFileUpload(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="closeScannerModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
+          </div>
+        </div>
+
+        <!-- CAMERA VIEWPORT (Collapsible) -->
+        <div id="cameraContainer" class="hidden space-y-2 bg-slate-900 rounded-2xl p-2.5 text-white">
+          <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
+            <video id="qrVideo" playsinline class="w-full h-full object-cover"></video>
+            <canvas id="qrCanvas" class="hidden"></canvas>
+            <div class="absolute inset-0 border-2 border-emerald-400/70 m-6 rounded-2xl pointer-events-none"></div>
+          </div>
+          <p id="cameraStatusText" class="text-[11px] text-center text-emerald-300 font-semibold">Point camera at IRCTC Ticket QR Code...</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="py-2 rounded-xl bg-amber-400 text-slate-900 text-xs font-extrabold text-center cursor-pointer">
+              📸 Snap QR Camera
+              <input type="file" accept="image/*" capture="environment" onchange="handleTicketFileUpload(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="toggleCameraBox(false)" class="py-2 rounded-xl bg-white/15 text-white text-xs font-bold">
+              Hide Camera
+            </button>
+          </div>
+        </div>
+
+        <!-- EXTRACTED PNRs CHIPS -->
+        <div id="extractedPnrsBox" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="extractedPnrCountLabel" class="text-[11px] font-extrabold text-indigo-900">Extracted PNRs (0): Click to load</span>
+            <button type="button" onclick="saveAllExtractedPnrs()" class="px-2.5 py-1 rounded-lg bg-[#059669] text-white text-[11px] font-extrabold shadow-xs whitespace-nowrap">
+              Save All (<span id="saveAllCount">0</span>)
+            </button>
+          </div>
+          <div id="extractedPnrChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- AUTO-FILLED TICKET FORM -->
+        <form id="ticketEntryForm" onsubmit="saveSingleTicketForm(event)" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2 items-end">
+            <div>
+              <div class="flex items-center justify-between h-4 mb-1">
+                <label class="text-[11px] font-bold text-slate-700">Customer *</label>
+                <button type="button" onclick="quickAddCustomerInline()" class="text-[10px] font-extrabold text-indigo-600">+ New</button>
+              </div>
+              <select id="tfCustomer" required class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-indigo-600"></select>
+            </div>
+            <div>
+              <div class="flex items-center h-4 mb-1">
+                <label class="text-[11px] font-bold text-slate-700">PNR Number *</label>
+              </div>
+              <input type="text" id="tfPnr" required maxlength="10" placeholder="10-digit PNR" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold focus:outline-none focus:border-indigo-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div>
+              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">Train No</label>
+              <input type="text" id="tfTrainNo" placeholder="12345" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">Train Name</label>
+              <input type="text" id="tfTrainName" placeholder="Express" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">Journey Date</label>
+              <input type="date" id="tfJourneyDate" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-[11px] font-bold focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div>
+              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">From Station</label>
+              <input type="text" id="tfFrom" placeholder="FROM" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">To Station</label>
+              <input type="text" id="tfTo" placeholder="TO" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[11px] font-bold text-slate-700 mb-1 truncate">Class</label>
+              <input type="text" id="tfClass" placeholder="3A / SL" class="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold uppercase focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- PASSENGERS SUMMARY BOX -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p id="tfPaxHeader" class="text-[11px] font-extrabold text-slate-800 leading-tight">Passengers (1)</p>
+              <p id="tfPaxPreview" class="text-[11px] text-slate-500 truncate mt-0.5">No passenger details yet</p>
+            </div>
+            <button type="button" onclick="openPaxEditorModal()" class="h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-[11px] font-extrabold text-slate-800 whitespace-nowrap shrink-0">
+              Edit / + Pax
+            </button>
+          </div>
+
+          <!-- FARE / PAX / FEE / PAID -->
+          <div class="grid grid-cols-4 gap-1.5 items-end">
+            <div>
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">Fare (₹) *</label>
+              <input type="number" step="0.01" id="tfFare" required value="0" oninput="recalcTicketFormTotals()" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">Pax</label>
+              <input type="number" id="tfPaxCount" min="1" value="1" oninput="recalcTicketFormTotals()" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">Fee/Pax (₹)</label>
+              <input type="number" step="0.01" id="tfFeePerPax" value="0" oninput="recalcTicketFormTotals()" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold focus:outline-none" />
+            </div>
+            <div>
+              <label class="block h-4 leading-4 text-[10px] font-bold text-slate-700 mb-1 truncate">Paid (₹)</label>
+              <input type="number" step="0.01" id="tfPaidNow" value="0" oninput="recalcTicketFormTotals()" class="w-full h-9 px-2 rounded-xl border border-slate-300 text-xs font-extrabold focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- LIVE CALCULATION STRIP -->
+          <div id="tfCalcStrip" class="rounded-xl bg-slate-100 border border-slate-200 px-2.5 py-2 grid grid-cols-4 gap-1 text-center text-[10px] font-extrabold">
+            <div class="truncate">Fare: ₹<span id="calcFare">0</span></div>
+            <div class="text-emerald-600 truncate">Extra: +₹<span id="calcExtra">0</span></div>
+            <div class="text-indigo-700 truncate">Total: ₹<span id="calcTotal">0</span></div>
+            <div class="text-rose-600 truncate">Due: ₹<span id="calcDue">0</span></div>
+          </div>
+
+          <details class="text-[10px] text-slate-500">
+            <summary class="cursor-pointer font-bold">View Scanned Raw QR / PDF Text</summary>
+            <pre id="rawScannedPreview" class="mt-1 p-2 bg-slate-100 rounded-lg overflow-x-auto whitespace-pre-wrap text-[10px] max-h-24">No raw scan data yet.</pre>
+          </details>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="clearTicketForm()" class="h-10 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Clear</button>
+            <button type="submit" class="col-span-2 h-10 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">
+              Save Ticket & Update Khata
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== PASSENGER EDITOR MODAL ==================== -->
+    <div id="paxEditorModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-[400px] bg-white rounded-2xl p-4 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-900">Edit / Add Passengers</h3>
+          <button onclick="closePaxEditorModal()" class="text-slate-400 font-bold">✕</button>
+        </div>
+        <div id="paxEditorList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        <button type="button" onclick="addBlankPassengerRow()" class="w-full py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">+ Add Passenger</button>
+        <button type="button" onclick="applyPaxEditor()" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white text-xs font-extrabold">Done</button>
+      </div>
+    </div>
+
+    <!-- ==================== NEW / EDIT CUSTOMER MODAL ==================== -->
+    <div id="customerModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="custModalTitle" class="font-extrabold text-base text-slate-900">New Customer</h3>
+          <button onclick="closeCustomerModal()" class="text-slate-400 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveCustomerForm(event)" class="space-y-3">
+          <input type="hidden" id="editCustId" />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Customer Name *</label>
+            <input type="text" id="custNameInput" required placeholder="Enter full name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
+            <input type="tel" id="custPhoneInput" required placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white font-extrabold text-sm">Save Customer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== FAST DEBIT / CREDIT MODAL ==================== -->
+    <div id="txModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="txModalTitle" class="font-extrabold text-base text-slate-900">Transaction Entry</h3>
+          <button onclick="closeTxModal()" class="text-slate-400 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveTxForm(event)" class="space-y-3">
+          <input type="hidden" id="txTypeInput" />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Select Customer *</label>
+            <select id="txCustomerSelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Amount (₹) *</label>
+            <input type="number" step="0.01" id="txAmountInput" required placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-base font-extrabold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Payment Mode</label>
+              <select id="txModeInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="UPI">UPI</option>
+                <option value="CASH">Cash</option>
+                <option value="BANK">Bank Transfer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Note / Ref</label>
+              <input type="text" id="txNoteInput" placeholder="Optional note" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+            </div>
+          </div>
+          <button type="submit" id="txSubmitBtn" class="w-full py-3 rounded-xl bg-[#059669] text-white font-extrabold text-sm">Save Entry</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== FAILED / PENDING REFUNDS MODAL ==================== -->
+    <div id="refundModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-[400px] bg-white rounded-3xl p-5 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base text-amber-800">⚠️ Failed Tickets & Pending Refunds</h3>
+          <button onclick="closeRefundModal()" class="text-slate-400 font-bold">✕</button>
+        </div>
+        <form onsubmit="addRefundEntry(event)" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="refPnr" required placeholder="PNR / Txn ID" class="px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white" />
+            <input type="number" step="0.01" id="refAmount" required placeholder="Refund Amount ₹" class="px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-extrabold bg-white" />
+          </div>
+          <input type="text" id="refNote" placeholder="Customer / Bank Ref Note" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-semibold bg-white" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold">+ Add Pending Refund</button>
+        </form>
+        <div id="refundListContainer" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- ==================== EDIT PROFILE MODAL ==================== -->
+    <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-[#F3F2F8] rounded-[28px] p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg text-[#1A2B7B]">Edit Agent Profile</h3>
+          <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full bg-slate-200/80 text-slate-600 font-bold text-xs">✕</button>
+        </div>
+        <form onsubmit="saveEditedProfile(event)" class="space-y-3.5">
+          <div class="relative">
+            <label class="absolute -top-2 left-3 bg-[#F3F2F8] px-1.5 text-[11px] font-bold text-slate-600">Full Name / Agency Name</label>
+            <input type="text" id="editProfName" required placeholder="Full Name / Agency Name" class="w-full px-3.5 py-3 rounded-2xl border border-slate-400/70 bg-transparent text-sm font-bold text-slate-900 focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+
+          <div class="relative">
+            <label class="absolute -top-2 left-3 bg-[#F3F2F8] px-1.5 text-[11px] font-bold text-slate-600">Email Address</label>
+            <input type="email" id="editProfEmail" placeholder="Email Address" class="w-full px-3.5 py-3 rounded-2xl border border-slate-400/70 bg-transparent text-sm font-bold text-slate-900 focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+
+          <div class="relative">
+            <label class="absolute -top-2 left-3 bg-[#F3F2F8] px-1.5 text-[11px] font-bold text-slate-600">10-Digit Mobile Number</label>
+            <input type="tel" id="editProfPhone" required maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3.5 py-3 rounded-2xl border border-slate-400/70 bg-transparent text-sm font-bold text-slate-900 focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+
+          <div class="relative">
+            <label class="absolute -top-2 left-3 bg-[#F3F2F8] px-1.5 text-[11px] font-bold text-slate-600">Default Fee per Passenger (₹)</label>
+            <input type="number" step="0.01" id="editProfDefaultFee" placeholder="300" class="w-full px-3.5 py-3 rounded-2xl border border-slate-400/70 bg-transparent text-sm font-bold text-slate-900 focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+
+          <div class="relative">
+            <label class="absolute -top-2 left-3 bg-[#F3F2F8] px-1.5 text-[11px] font-bold text-slate-600">Agent UPI ID (Optional)</label>
+            <input type="text" id="editProfUpi" placeholder="agent@upi" class="w-full px-3.5 py-3 rounded-2xl border border-slate-400/70 bg-transparent text-sm font-bold text-slate-900 focus:outline-none focus:border-[#1A2B7B]" />
+          </div>
+
+          <!-- Payment QR Code Box -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex items-center justify-between gap-2 shadow-2xs">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 leading-tight">Payment QR<br>Code</p>
+              <p id="editQrStatusText" class="text-[11px] font-bold text-emerald-600 mt-1">Auto UPI QR</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <img id="editQrPreviewImg" src="" alt="QR" class="hidden w-10 h-10 rounded-lg border border-slate-200 object-contain bg-white" />
+              <label class="px-3 py-2 rounded-full bg-[#1A2B7B] hover:bg-blue-900 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer shadow-xs">
+                <span>☁️</span> Upload QR
+                <input type="file" id="editProfQrInput" accept="image/*" onchange="handleProfileQrUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="resetProfileQr()" class="px-3 py-2 rounded-full border border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-extrabold">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-1">
+            <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2.5 text-sm font-bold text-slate-700 hover:text-slate-900">Cancel</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#1A2B7B] hover:bg-blue-900 text-white font-extrabold text-sm shadow-md">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+    <div id="customConfirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg font-extrabold shrink-0">⚠️</div>
+          <div>
+            <h3 id="confirmModalTitle" class="font-extrabold text-sm text-slate-900">Confirm Action</h3>
+            <p id="confirmModalMsg" class="text-xs text-slate-600 mt-1 leading-relaxed">Are you sure?</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="confirmCancelBtn" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">Cancel</button>
+          <button type="button" id="confirmOkBtn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Yes, Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== QUICK INLINE CUSTOMER MODAL ==================== -->
+    <div id="quickCustModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-900">👤+ Quick Add Customer</h3>
+          <button type="button" onclick="closeQuickCustModal()" class="text-slate-400 font-bold">✕</button>
+        </div>
+        <form onsubmit="submitQuickCustModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Customer Name *</label>
+            <input type="text" id="quickCustName" required placeholder="Enter customer name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
+            <input type="tel" id="quickCustPhone" required placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-indigo-600" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white font-extrabold text-xs">Add & Select Customer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- HIDDEN PRINT AREA FOR STATEMENT PDF -->
+    <div id="printArea" class="hidden"></div>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-30 shadow-lg">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#1A2B7B]">
+        <span class="text-lg leading-none">⊞</span>
+        <span class="text-[10px] font-extrabold">Home</span>
+      </button>
+      <button onclick="switchTab('khata')" id="nav-khata" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
+        <span class="text-lg leading-none">👥</span>
+        <span class="text-[10px] font-bold">Khata</span>
+      </button>
+      <button onclick="openScannerModal('qr')" class="-mt-5 flex flex-col items-center">
+        <div class="w-12 h-12 rounded-2xl bg-[#4F46E5] text-white shadow-lg flex items-center justify-center text-xl border-4 border-white">📷</div>
+        <span class="text-[10px] font-extrabold text-[#4F46E5] mt-0.5">Scan</span>
+      </button>
+      <button onclick="switchTab('tickets')" id="nav-tickets" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
+        <span class="text-lg leading-none">🎟️</span>
+        <span class="text-[10px] font-bold">Tickets</span>
+      </button>
+      <button onclick="switchTab('more')" id="nav-more" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
+        <span class="text-lg leading-none">•••</span>
+        <span class="text-[10px] font-bold">More</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // ==================== CONFIG & STATE ====================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+    }
+
+    const STORAGE_KEY = 'agent_hisab_khata_v4';
+    let appState = {
+      profile: null,
+      customers: [],
+      tickets: [],
+      ledger: [],
+      refunds: []
+    };
+
+    let activeTab = 'home';
+    let activeCustomerId = null;
+    let cdFilter = 'all';
+    let ticketDateFilter = 'all';
+    let analyticsMode = 'month';
+    let extractedQueue = [];
+    let currentFormPassengers = [];
+    let cameraStream = null;
+    let scanLoopId = null;
+    let pcFileHandle = null;
+    let pcDirHandle = null;
+    let deferredPrompt = null;
+
+    // ==================== INDEXEDDB + LOCALSTORAGE DUAL PERSISTENCE ====================
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open('AgentHisabOfflineDB', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('store');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveToIDB(dataStr) {
+      try {
+        const db = await openIDB();
+        if (!db) return;
+        const tx = db.transaction('store', 'readwrite');
+        tx.objectStore('store').put(dataStr, STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    async function loadFromIDB() {
+      try {
+        const db = await openIDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction('store', 'readonly');
+          const req = tx.objectStore('store').get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function persistHandleToIDB(key, handle) {
+      try {
+        const db = await openIDB();
+        if (!db) return;
+        const tx = db.transaction('store', 'readwrite');
+        tx.objectStore('store').put(handle, key);
+      } catch (e) {}
+    }
+
+    async function loadHandleFromIDB(key) {
+      try {
+        const db = await openIDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction('store', 'readonly');
+          const req = tx.objectStore('store').get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function writeAutoBackupToTarget(jsonStr) {
+      const statusEl = document.getElementById('pcSyncStatus');
+      const badgeEl = document.getElementById('autoSyncBadge');
+      try {
+        if (pcDirHandle) {
+          const perm = await pcDirHandle.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            const fileHandle = await pcDirHandle.getFileHandle('CybersellerAgent_AutoBackup.json', { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            if (statusEl) {
+              const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+              statusEl.textContent = `✅ Folder Auto-Synced (${pcDirHandle.name}/CybersellerAgent_AutoBackup.json) at ${t}`;
+              statusEl.className = 'text-[10px] text-center text-emerald-600 font-bold';
+            }
+            if (badgeEl) badgeEl.textContent = 'Synced';
+            return true;
+          }
+        }
+        if (pcFileHandle) {
+          const perm = await pcFileHandle.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            const writable = await pcFileHandle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            if (statusEl) {
+              const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+              statusEl.textContent = `✅ File Auto-Synced (${pcFileHandle.name}) at ${t}`;
+              statusEl.className = 'text-[10px] text-center text-emerald-600 font-bold';
+            }
+            if (badgeEl) badgeEl.textContent = 'Synced';
+            return true;
+          }
+        }
+      } catch (err) {
+        console.warn('Auto-backup write error:', err);
+      }
+      return false;
+    }
+
+    async function persistState() {
+      const json = JSON.stringify(appState, null, 2);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+      await saveToIDB(json);
+      await writeAutoBackupToTarget(json);
+    }
+
+    async function initApp() {
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      if (!raw) raw = await loadFromIDB();
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        } catch (e) {}
+      }
+
+      if (appState.theme) {
+        await applyAppTheme(appState.theme, true);
+      }
+      const savedDir = await loadHandleFromIDB('cyberseller_dir_handle');
+      if (savedDir) {
+        pcDirHandle = savedDir;
+        const statusEl = document.getElementById('pcSyncStatus');
+        if (statusEl) statusEl.textContent = `📂 Linked Folder: ${savedDir.name} (Auto-saves on every change)`;
+      } else {
+        const savedFile = await loadHandleFromIDB('cyberseller_file_handle');
+        if (savedFile) {
+          pcFileHandle = savedFile;
+          const statusEl = document.getElementById('pcSyncStatus');
+          if (statusEl) statusEl.textContent = `📄 Linked File: ${savedFile.name} (Auto-saves on every change)`;
+        }
+      }
+
+      if (!appState.profile || !appState.profile.name) {
+        document.getElementById('setupScreen').classList.remove('hidden');
+      } else {
+        document.getElementById('setupScreen').classList.add('hidden');
+        refreshUI(false);
+      }
+
+      updateISTClock();
+      setInterval(updateISTClock, 1000);
+      registerOfflinePWA();
+      requestInitialCameraPermission();
+      if (!window.jsQR || !window.pdfjsLib) {
+        setTimeout(() => showToast('Offline mode: QR/PDF scanner libraries unavailable without cache, manual entry works normally.'), 800);
+      }
+    }
+
+    async function requestInitialCameraPermission() {
+      if (!window.isSecureContext) {
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        const tempStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        tempStream.getTracks().forEach(track => track.stop());
+      } catch (err) {}
+    }
+
+    // ==================== PWA INSTALLABLE SETUP ====================
+    function registerOfflinePWA() {
+      try {
+        const manifest = {
+          name: "CYBERSELLER AGENT - Railway Agent Khata",
+          short_name: "Cyberseller Agent",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#1A2B7B",
+          theme_color: "#1A2B7B",
+          icons: [{
+            src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231A2B7B'/><text y='.9em' font-size='70' x='14'>🚆</text></svg>",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBtnHeader').classList.remove('hidden');
+      });
+    }
+
+    async function triggerPWAInstall() {
+      if (!deferredPrompt) {
+        showToast('Open browser menu (⋮) and tap "Install App" or "Add to Home screen".');
+        return;
+      }
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtnHeader').classList.add('hidden');
+    }
+
+    // ==================== FIRST-TIME SETUP & PROFILE ====================
+    let tempProfileQrDataUrl = '';
+
+    document.getElementById('setupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('setupName').value.trim();
+      const phone = document.getElementById('setupPhone').value.trim();
+      if (!name || !phone) return;
+      appState.profile = { name, phone, email: '', defaultFeePerPax: 0, upiId: '', customQrDataUrl: '' };
+      await persistState();
+      document.getElementById('setupScreen').classList.add('hidden');
+      refreshUI(false);
+      showToast(`Welcome, ${name}! Your khata is ready.`);
+    });
+
+    function updateEditQrPreviewUI() {
+      const statusEl = document.getElementById('editQrStatusText');
+      const imgEl = document.getElementById('editQrPreviewImg');
+      if (tempProfileQrDataUrl) {
+        statusEl.innerHTML = 'Custom QR<br>active';
+        statusEl.className = 'text-[11px] font-bold text-emerald-600 mt-1 leading-tight';
+        imgEl.src = tempProfileQrDataUrl;
+        imgEl.classList.remove('hidden');
+      } else {
+        statusEl.innerHTML = 'Auto UPI QR<br>(if UPI set)';
+        statusEl.className = 'text-[11px] font-bold text-slate-500 mt-1 leading-tight';
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+      }
+    }
+
+    function handleProfileQrUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 420;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          tempProfileQrDataUrl = canvas.toDataURL('image/png');
+          updateEditQrPreviewUI();
+          showToast('Payment QR loaded! Click Save Changes.');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetProfileQr() {
+      tempProfileQrDataUrl = '';
+      updateEditQrPreviewUI();
+      showToast('Custom QR cleared. Click Save Changes to apply.');
+    }
+
+    function openEditProfileModal() {
+      const p = appState.profile || {};
+      document.getElementById('editProfName').value = p.name || '';
+      document.getElementById('editProfEmail').value = p.email || '';
+      document.getElementById('editProfPhone').value = p.phone || '';
+      document.getElementById('editProfDefaultFee').value = p.defaultFeePerPax !== undefined ? p.defaultFeePerPax : 0;
+      document.getElementById('editProfUpi').value = p.upiId || '';
+      tempProfileQrDataUrl = p.customQrDataUrl || '';
+      updateEditQrPreviewUI();
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    }
+    function closeEditProfileModal() { document.getElementById('editProfileModal').classList.add('hidden'); }
+
+    async function saveEditedProfile(e) {
+      e.preventDefault();
+      appState.profile = {
+        ...(appState.profile || {}),
+        name: document.getElementById('editProfName').value.trim(),
+        email: document.getElementById('editProfEmail').value.trim(),
+        phone: document.getElementById('editProfPhone').value.trim(),
+        defaultFeePerPax: parseFloat(document.getElementById('editProfDefaultFee').value) || 0,
+        upiId: document.getElementById('editProfUpi').value.trim(),
+        customQrDataUrl: tempProfileQrDataUrl || ''
+      };
+      await persistState();
+      closeEditProfileModal();
+      refreshUI(false);
+      showToast('Agent profile updated!');
+    }
+
+    // ==================== NAVIGATION & HELPERS ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['home', 'khata', 'customer-detail', 'tickets', 'more'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.add('hidden');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-[#1A2B7B]');
+        btn.classList.add('text-slate-400');
+      });
+      const navTarget = tab === 'customer-detail' ? 'khata' : tab;
+      const activeBtn = document.getElementById('nav-' + navTarget);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-400');
+        activeBtn.classList.add('text-[#1A2B7B]');
+      }
+      refreshUI(false);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(hideToast, 4500);
+    }
+    function hideToast() { document.getElementById('toastBox').classList.add('hidden'); }
+
+    function formatMoney(num) {
+      const n = Number(num || 0);
+      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatShortMoney(num) {
+      const n = Number(num || 0);
+      return Number.isInteger(n) ? n.toString() : n.toFixed(1);
+    }
+
+    function formatISTDateTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' • ' +
+             d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+    }
+
+    function getISTDateParts(dateInput) {
+      const d = dateInput ? new Date(dateInput) : new Date();
+      if (isNaN(d.getTime())) return { dateStr: '', monthStr: '' };
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(d);
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      const dateStr = `${map.year}-${map.month}-${map.day}`;
+      const monthStr = `${map.year}-${map.month}`;
+      return { dateStr, monthStr };
+    }
+
+    function customConfirm(message, title = 'Confirm Action', okLabel = 'Yes, Continue') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('customConfirmModal');
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMsg').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        okBtn.textContent = okLabel;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function updateISTClock() {
+      const now = new Date();
+      const str = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' • ' +
+                  now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) + ' IST';
+      const el = document.getElementById('liveIstClock');
+      if (el) el.textContent = '🕒 IST Live: ' + str;
+    }
+
+    function getCustomerBalance(customerId) {
+      let totalGave = 0;
+      let totalGot = 0;
+      appState.ledger.filter(l => l.customerId === customerId).forEach(entry => {
+        if (entry.type === 'debit') totalGave += Number(entry.amount || 0);
+        else totalGot += Number(entry.amount || 0);
+      });
+      return { totalGave, totalGot, netDue: +(totalGave - totalGot).toFixed(2) };
+    }
+
+    // ==================== MAIN UI REFRESH ====================
+    function refreshUI(notify) {
+      if (appState.profile) {
+        document.getElementById('headerAgentBadge').textContent = appState.profile.name.split(' ')[0];
+        document.getElementById('profileName').textContent = appState.profile.name;
+        document.getElementById('profilePhone').textContent = '📞 +91 ' + appState.profile.phone;
+        document.getElementById('profileEmail').textContent = appState.profile.email || 'Offline Local Account';
+        document.getElementById('profileFeeBadge').textContent = `Default Fee/Pax: ₹ ${formatShortMoney(appState.profile.defaultFeePerPax || 0)}`;
+        document.getElementById('profileUpiBadge').textContent = appState.profile.upiId ? `UPI: ${appState.profile.upiId}` : 'UPI: Not set';
+      }
+
+      let lenaHai = 0;
+      let denaHai = 0;
+      appState.customers.forEach(c => {
+        const b = getCustomerBalance(c.id);
+        if (b.netDue > 0) lenaHai += b.netDue;
+        else if (b.netDue < 0) denaHai += Math.abs(b.netDue);
+      });
+
+      const { dateStr: todayStr } = getISTDateParts();
+      let totalProfit = 0;
+      let todayProfit = 0;
+      let totalPaxAll = 0;
+      appState.tickets.forEach(t => {
+        const ex = Number(t.extraTotal || 0);
+        totalProfit += ex;
+        totalPaxAll += Number(t.paxCount || 1);
+        if (getISTDateParts(t.createdAt).dateStr === todayStr) todayProfit += ex;
+      });
+
+      const pendingRefunds = appState.refunds.filter(r => !r.recovered);
+      const pendingRefundTotal = pendingRefunds.reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      document.getElementById('homeLenaHai').textContent = '₹ ' + formatMoney(lenaHai);
+      document.getElementById('homeDenaHai').textContent = '₹ ' + formatMoney(denaHai);
+      document.getElementById('homeTotalProfit').textContent = '₹ ' + formatMoney(totalProfit);
+      document.getElementById('homeTodayProfit').textContent = 'Today: + ₹ ' + formatMoney(todayProfit);
+      document.getElementById('homePendingRefund').textContent = '₹ ' + formatMoney(pendingRefundTotal);
+      document.getElementById('homeFailedCount').textContent = `${pendingRefunds.length} failed ticket(s) to recover`;
+      document.getElementById('homeViewAllBtn').textContent = `View All (${appState.tickets.length}) >`;
+
+      document.getElementById('khataLenaHai').textContent = '₹ ' + formatMoney(lenaHai);
+      document.getElementById('khataDenaHai').textContent = '₹ ' + formatMoney(denaHai);
+
+      document.getElementById('profileStats').textContent = `Total Tickets: ${appState.tickets.length} • Total Pax: ${totalPaxAll}`;
+
+      renderHomeRecentTickets();
+      renderKhataList();
+      renderTicketsList();
+      renderAnalytics();
+      if (activeTab === 'customer-detail' && activeCustomerId) renderCustomerDetail();
+      if (notify) showToast('Data synced and refreshed!');
+    }
+
+    function renderHomeRecentTickets() {
+      const box = document.getElementById('homeRecentTickets');
+      const sorted = [...appState.tickets].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+      if (!sorted.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">No tickets added yet. Tap Scan QR or Upload PDF to start.</div>`;
+        return;
+      }
+      box.innerHTML = sorted.map(t => {
+        const cust = appState.customers.find(c => c.id === t.customerId);
+        const due = Math.max(0, +(Number(t.totalPayable) - Number(t.paidAmount || 0)).toFixed(2));
+        return `
+          <div onclick="switchTab('tickets')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs flex items-center justify-between">
+            <div class="min-w-0 pr-2">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-[#1A2B7B] text-[11px] font-extrabold">PNR: ${t.pnr}</span>
+              <p class="text-xs font-extrabold text-slate-800 truncate mt-1">${t.trainNo || ''} ${t.trainName || ''} • ${t.from || ''} → ${t.to || ''}</p>
+              <p class="text-[11px] text-slate-500 font-semibold mt-0.5">${cust ? cust.name : 'Customer'}</p>
+            </div>
+            <div class="text-right whitespace-nowrap">
+              <p class="text-sm font-extrabold text-slate-900">₹ ${formatShortMoney(t.totalPayable)}</p>
+              <p class="text-[10px] text-slate-500">Fare: ₹ ${formatShortMoney(t.baseFare)} + Extra: ₹ ${formatShortMoney(t.extraTotal)}</p>
+              <p class="text-[10px] font-extrabold ${due > 0 ? 'text-rose-600' : 'text-emerald-600'}">Due: ₹ ${formatShortMoney(due)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKhataList() {
+      const box = document.getElementById('khataCustomerList');
+      const q = (document.getElementById('khataSearch').value || '').toLowerCase().trim();
+      const sort = document.getElementById('khataSort').value;
+
+      let list = appState.customers.filter(c =>
+        c.name.toLowerCase().includes(q) || (c.phone || '').includes(q)
+      );
+
+      if (sort === 'high_due') {
+        list.sort((a, b) => getCustomerBalance(b.id).netDue - getCustomerBalance(a.id).netDue);
+      } else if (sort === 'name') {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else {
+        list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-400 font-semibold">No customers found. Tap "+ Add" below to add a customer.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((c, idx) => {
+        const bal = getCustomerBalance(c.id);
+        const initials = c.name.slice(0, 2).toUpperCase();
+        const isDue = bal.netDue > 0;
+        const isAdv = bal.netDue < 0;
+        return `
+          <div onclick="openCustomerDetail('${c.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex items-center justify-between hover:border-indigo-300 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-[#1A2B7B] font-extrabold text-xs flex items-center justify-center">${initials}</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-extrabold text-sm text-slate-900">${c.name}</h4>
+                  ${idx === 0 && sort === 'latest' ? '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[9px] font-extrabold">LATEST</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 font-semibold mt-0.5">📞 ${c.phone} • ID: ${c.id.slice(-9)}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-extrabold ${isDue ? 'text-rose-600' : isAdv ? 'text-emerald-600' : 'text-slate-600'}">₹ ${formatMoney(Math.abs(bal.netDue))}</p>
+              <p class="text-[10px] font-extrabold ${isDue ? 'text-rose-500' : isAdv ? 'text-emerald-600' : 'text-slate-400'}">${isDue ? 'DUE (GET)' : isAdv ? 'ADVANCE' : 'SETTLED'}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCustomerDetail(id) {
+      activeCustomerId = id;
+      cdFilter = 'all';
+      switchTab('customer-detail');
+    }
+
+    function setCdFilter(f) {
+      cdFilter = f;
+      document.querySelectorAll('.cd-filter-btn').forEach(b => {
+        b.classList.remove('bg-[#1A2B7B]', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const active = document.getElementById('cdFilter-' + f);
+      if (active) {
+        active.classList.remove('bg-slate-100', 'text-slate-700');
+        active.classList.add('bg-[#1A2B7B]', 'text-white');
+      }
+      renderCustomerDetail();
+    }
+
+    function renderCustomerDetail() {
+      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      if (!cust) return switchTab('khata');
+
+      document.getElementById('cdName').textContent = cust.name;
+      document.getElementById('cdSub').textContent = `+91 ${cust.phone} • ID #${cust.id.slice(-9)}`;
+
+      const bal = getCustomerBalance(cust.id);
+      const custTickets = appState.tickets.filter(t => t.customerId === cust.id);
+      const extraSum = custTickets.reduce((s, t) => s + Number(t.extraTotal || 0), 0);
+
+      document.getElementById('cdTotalGave').textContent = 'Rs ' + formatMoney(bal.totalGave);
+      document.getElementById('cdExtraTotal').textContent = 'Extra: Rs ' + formatShortMoney(extraSum);
+      document.getElementById('cdTotalGot').textContent = 'Rs ' + formatMoney(bal.totalGot);
+      document.getElementById('cdNetDue').textContent = 'Rs ' + formatMoney(Math.abs(bal.netDue));
+      document.getElementById('cdNetLabel').textContent = bal.netDue >= 0 ? 'Pending Due' : 'Advance Credit';
+
+      const now = new Date();
+      const { dateStr: todayStr } = getISTDateParts(now);
+      const { dateStr: yesterdayStr } = getISTDateParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+      const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
+
+      let entries = appState.ledger
+        .filter(l => l.customerId === cust.id)
+        .filter(l => {
+          const p = getISTDateParts(l.createdAt);
+          if (cdFilter === 'today') return p.dateStr === todayStr;
+          if (cdFilter === 'yesterday') return p.dateStr === yesterdayStr;
+          if (cdFilter === '7days') return p.dateStr >= sevenDaysAgoStr && p.dateStr <= todayStr;
+          return true;
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      document.getElementById('cdLedgerTitle').textContent = `Khata & Tickets (${entries.length})`;
+      const box = document.getElementById('cdLedgerList');
+
+      if (!entries.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">No entries found for this period.</div>`;
+        return;
+      }
+
+      box.innerHTML = entries.map(entry => {
+        const isDebit = entry.type === 'debit';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg ${isDebit ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center font-bold text-sm mt-0.5">
+                  ${isDebit ? '↑' : '↓'}
+                </div>
+                <div class="min-w-0">
+                  <h4 class="font-extrabold text-xs text-slate-900 truncate">${entry.note || (isDebit ? 'Debit entry' : 'Credit entry (customer jama)')}</h4>
+                  <p class="text-[10px] text-slate-400 mt-0.5">🕒 ${formatISTDateTime(entry.createdAt)} • ${entry.mode || 'TICKET'}</p>
+                </div>
+              </div>
+              <div class="text-right whitespace-nowrap">
+                <p class="text-sm font-extrabold ${isDebit ? 'text-rose-600' : 'text-emerald-600'}">${isDebit ? '- ₹' : '+ ₹'} ${formatMoney(entry.amount)}</p>
+                <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isDebit ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}">
+                  ${isDebit ? 'UDHAR (GAVE)' : 'JAMA (GOT)'}
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+              <span class="text-slate-400 font-semibold">${entry.ticketId ? 'Railway Ticket Entry' : (isDebit ? 'Udhar / Debit Entry' : 'Jama / Payment Entry')}</span>
+              <div class="flex items-center gap-1.5">
+                ${isDebit ? `<button onclick="quickSettleEntry('${entry.id}', ${entry.amount})" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">↓ Jama</button>` : ''}
+                <button onclick="deleteLedgerEntry('${entry.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">🗑️ Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setTicketDateFilter(f) {
+      ticketDateFilter = f;
+      document.querySelectorAll('.t-filter-btn').forEach(b => {
+        b.classList.remove('bg-amber-500', 'text-white');
+        b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+      });
+      const active = document.getElementById('tFilter-' + f);
+      if (active) {
+        active.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+        active.classList.add('bg-amber-500', 'text-white');
+      }
+      renderTicketsList();
+    }
+
+    function renderTicketsList() {
+      const box = document.getElementById('ticketsListContainer');
+      const q = (document.getElementById('ticketSearch').value || '').toLowerCase().trim();
+      const sort = document.getElementById('ticketSort').value;
+      const { dateStr: todayStr, monthStr } = getISTDateParts();
+
+      let list = appState.tickets.filter(t => {
+        const cust = appState.customers.find(c => c.id === t.customerId);
+        const matchQ = !q ||
+          (t.pnr || '').toLowerCase().includes(q) ||
+          (t.trainNo || '').toLowerCase().includes(q) ||
+          (t.trainName || '').toLowerCase().includes(q) ||
+          (cust && cust.name.toLowerCase().includes(q));
+        if (!matchQ) return false;
+        const p = getISTDateParts(t.createdAt);
+        if (ticketDateFilter === 'today') return p.dateStr === todayStr;
+        if (ticketDateFilter === 'month') return p.monthStr === monthStr;
+        return true;
+      });
+
+      if (sort === 'fare_high') list.sort((a, b) => Number(b.totalPayable) - Number(a.totalPayable));
+      else list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      let sales = 0;
+      let dueTotal = 0;
+      list.forEach(t => {
+        sales += Number(t.totalPayable || 0);
+        dueTotal += Math.max(0, Number(t.totalPayable || 0) - Number(t.paidAmount || 0));
+      });
+
+      document.getElementById('ticketsShowingCount').textContent = `Showing ${list.length} of ${appState.tickets.length} tickets`;
+      document.getElementById('ticketsSalesTotal').textContent = Math.round(sales).toLocaleString('en-IN');
+      document.getElementById('ticketsDueTotal').textContent = Math.round(dueTotal).toLocaleString('en-IN');
+
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-400 font-semibold">No tickets found.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(t => {
+        const cust = appState.customers.find(c => c.id === t.customerId);
+        const due = Math.max(0, +(Number(t.totalPayable) - Number(t.paidAmount || 0)).toFixed(2));
+        const paxNames = (t.passengers || []).map(p => p.name).filter(Boolean).join(', ');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xs text-[#1A2B7B]">🚆 PNR: ${t.pnr}</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">CNF</span>
+              </div>
+              <button onclick="deleteTicket('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">🗑️ Delete</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold text-slate-800">${t.trainNo || ''} ${t.trainName || ''}</span>
+              <span class="text-indigo-600 font-semibold">🕒 ${formatISTDateTime(t.createdAt)}</span>
+            </div>
+            <p class="text-[11px] font-bold text-slate-600">${t.from || ''} → ${t.to || ''} | Journey: ${t.journeyDate || '-'} | ${t.cls || '-'} | ${t.paxCount || 1} Pax</p>
+            ${paxNames ? `<p class="text-[10px] text-slate-500 truncate">Pax: ${paxNames}</p>` : ''}
+            <div class="pt-2 border-t border-slate-100 flex items-end justify-between">
+              <div>
+                <p class="text-[10px] text-slate-500">Base: ₹ ${formatShortMoney(t.baseFare)} + Extra (${t.paxCount}×₹${formatShortMoney(t.feePerPax)}): ₹ ${formatShortMoney(t.extraTotal)}</p>
+                <p class="text-xs font-extrabold text-slate-800 mt-0.5">Customer: ${cust ? cust.name : 'Unknown'}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-extrabold text-[#1A2B7B]">Payable: ₹ ${formatShortMoney(t.totalPayable)}</p>
+                <p class="text-[10px] font-extrabold ${due > 0 ? 'text-rose-600' : 'text-emerald-600'}">Due: ₹ ${formatShortMoney(due)} (Paid: ₹ ${formatShortMoney(t.paidAmount || 0)})</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setAnalyticsMode(mode) {
+      analyticsMode = mode;
+      document.querySelectorAll('.an-mode-btn').forEach(b => {
+        b.classList.remove('bg-[#1A2B7B]', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const active = document.getElementById('anMode-' + mode);
+      if (active) {
+        active.classList.remove('bg-slate-100', 'text-slate-700');
+        active.classList.add('bg-[#1A2B7B]', 'text-white');
+      }
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const now = new Date();
+      const { dateStr: todayStr, monthStr } = getISTDateParts(now);
+      const { dateStr: yesterdayStr } = getISTDateParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+      const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
+
+      const filterFn = (iso) => {
+        const p = getISTDateParts(iso);
+        if (!p.dateStr) return false;
+        if (analyticsMode === 'today') return p.dateStr === todayStr;
+        if (analyticsMode === 'yesterday') return p.dateStr === yesterdayStr;
+        if (analyticsMode === '7days') return p.dateStr >= sevenDaysAgoStr && p.dateStr <= todayStr;
+        if (analyticsMode === 'month') return p.monthStr === monthStr;
+        return true;
+      };
+
+      const tList = appState.tickets.filter(t => filterFn(t.createdAt));
+      const lList = appState.ledger.filter(l => filterFn(l.createdAt));
+
+      const pax = tList.reduce((s, t) => s + Number(t.paxCount || 1), 0);
+      const amt = tList.reduce((s, t) => s + Number(t.totalPayable || 0), 0);
+      const prof = tList.reduce((s, t) => s + Number(t.extraTotal || 0), 0);
+      const rec = lList.filter(l => l.type === 'credit').reduce((s, l) => s + Number(l.amount || 0), 0);
+      let due = 0;
+      if (analyticsMode === 'all') {
+        appState.customers.forEach(c => {
+          const b = getCustomerBalance(c.id);
+          if (b.netDue > 0) due += b.netDue;
+        });
+      } else {
+        const debitsInPeriod = lList.filter(l => l.type === 'debit').reduce((s, l) => s + Number(l.amount || 0), 0);
+        due = Math.max(0, debitsInPeriod - rec);
+      }
+
+      document.getElementById('anTickets').textContent = `${tList.length} Tickets`;
+      document.getElementById('anPax').textContent = `${pax} Pax`;
+      document.getElementById('anAmount').textContent = '₹ ' + Math.round(amt).toLocaleString('en-IN');
+      document.getElementById('anProfit').textContent = '₹ ' + Math.round(prof).toLocaleString('en-IN');
+      document.getElementById('anReceived').textContent = '₹ ' + Math.round(rec).toLocaleString('en-IN');
+      document.getElementById('anDue').textContent = '₹ ' + Math.round(due).toLocaleString('en-IN');
+    }
+
+    // ==================== CUSTOMER & TRANSACTION CRUD ====================
+    function openNewCustomerModal() {
+      document.getElementById('custModalTitle').textContent = 'New Customer';
+      document.getElementById('editCustId').value = '';
+      document.getElementById('custNameInput').value = '';
+      document.getElementById('custPhoneInput').value = '';
+      document.getElementById('customerModal').classList.remove('hidden');
+    }
+    function editCurrentCustomer() {
+      const c = appState.customers.find(x => x.id === activeCustomerId);
+      if (!c) return;
+      document.getElementById('custModalTitle').textContent = 'Edit Customer';
+      document.getElementById('editCustId').value = c.id;
+      document.getElementById('custNameInput').value = c.name;
+      document.getElementById('custPhoneInput').value = c.phone;
+      document.getElementById('customerModal').classList.remove('hidden');
+    }
+    function closeCustomerModal() { document.getElementById('customerModal').classList.add('hidden'); }
+
+    async function saveCustomerForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editCustId').value;
+      const name = document.getElementById('custNameInput').value.trim();
+      const phone = document.getElementById('custPhoneInput').value.trim();
+      if (!name || !phone) return;
+
+      if (id) {
+        const c = appState.customers.find(x => x.id === id);
+        if (c) { c.name = name; c.phone = phone; }
+        showToast('Customer details updated!');
+      } else {
+        const newId = String(Date.now()).slice(-9);
+        appState.customers.unshift({ id: newId, name, phone, createdAt: new Date().toISOString() });
+        populateCustomerDropdowns(newId);
+        showToast(`${name} added to Khata!`);
+      }
+      await persistState();
+      closeCustomerModal();
+      refreshUI(false);
+    }
+
+    function quickAddCustomerInline() {
+      document.getElementById('quickCustName').value = '';
+      document.getElementById('quickCustPhone').value = '';
+      document.getElementById('quickCustModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('quickCustName').focus(), 50);
+    }
+
+    function closeQuickCustModal() {
+      document.getElementById('quickCustModal').classList.add('hidden');
+    }
+
+    async function submitQuickCustModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('quickCustName').value.trim();
+      const phone = document.getElementById('quickCustPhone').value.trim();
+      if (!name || !phone) return;
+      const newId = String(Date.now()).slice(-9);
+      appState.customers.unshift({ id: newId, name, phone, createdAt: new Date().toISOString() });
+      await persistState();
+      populateCustomerDropdowns(newId);
+      closeQuickCustModal();
+      refreshUI(false);
+      showToast(`${name} added & selected!`);
+    }
+
+    async function deleteCurrentCustomer() {
+      if (!(await customConfirm('Delete this customer and all their ledger entries?', 'Delete Customer', 'Delete'))) return;
+      appState.customers = appState.customers.filter(c => c.id !== activeCustomerId);
+      appState.ledger = appState.ledger.filter(l => l.customerId !== activeCustomerId);
+      appState.tickets = appState.tickets.filter(t => t.customerId !== activeCustomerId);
+      await persistState();
+      switchTab('khata');
+      showToast('Customer deleted.');
+    }
+
+    function populateCustomerDropdowns(selectedId) {
+      const opts = appState.customers.length
+        ? appState.customers.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name} (${c.phone})</option>`).join('')
+        : `<option value="">-- Click "+ New" to add customer --</option>`;
+      document.getElementById('tfCustomer').innerHTML = opts;
+      document.getElementById('txCustomerSelect').innerHTML = opts;
+    }
+
+    function openFastTxModal(type) {
+      if (!appState.customers.length) {
+        showToast('Please add a customer first!');
+        return openNewCustomerModal();
+      }
+      populateCustomerDropdowns(appState.customers[0].id);
+      setupTxModal(type);
+    }
+
+    function openCustomerTxModal(type) {
+      populateCustomerDropdowns(activeCustomerId);
+      setupTxModal(type);
+    }
+
+    function setupTxModal(type) {
+      document.getElementById('txTypeInput').value = type;
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txNoteInput').value = '';
+      const isCredit = type === 'credit';
+      document.getElementById('txModalTitle').textContent = isCredit ? '↓ You Got (JAMA / Received)' : '↑ You Gave (UDHAAR / Debit)';
+      const btn = document.getElementById('txSubmitBtn');
+      btn.className = `w-full py-3 rounded-xl text-white font-extrabold text-sm ${isCredit ? 'bg-[#059669]' : 'bg-[#DC2626]'}`;
+      btn.textContent = isCredit ? 'Save JAMA (Received)' : 'Save UDHAR (Gave)';
+      document.getElementById('txModal').classList.remove('hidden');
+    }
+    function closeTxModal() { document.getElementById('txModal').classList.add('hidden'); }
+
+    async function saveTxForm(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('txCustomerSelect').value;
+      const type = document.getElementById('txTypeInput').value;
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const mode = document.getElementById('txModeInput').value;
+      const note = document.getElementById('txNoteInput').value.trim();
+      if (!customerId || !amount || amount <= 0) return;
+
+      appState.ledger.unshift({
+        id: 'L' + Date.now(),
+        customerId,
+        type,
+        amount: +amount.toFixed(2),
+        mode,
+        note: note || (type === 'credit' ? 'Credit entry (customer jama)' : 'Debit entry'),
+        createdAt: new Date().toISOString()
+      });
+      await persistState();
+      closeTxModal();
+      refreshUI(false);
+      showToast(type === 'credit' ? `₹ ${amount} JAMA saved!` : `₹ ${amount} UDHAR saved!`);
+    }
+
+    async function quickSettleEntry(entryId, amount) {
+      if (!activeCustomerId) return;
+      appState.ledger.unshift({
+        id: 'L' + Date.now(),
+        customerId: activeCustomerId,
+        type: 'credit',
+        amount: +Number(amount).toFixed(2),
+        mode: 'UPI',
+        note: 'Credit entry (customer jama)',
+        createdAt: new Date().toISOString()
+      });
+      await persistState();
+      refreshUI(false);
+      showToast(`₹ ${formatMoney(amount)} Jama entry added!`);
+    }
+
+    async function deleteLedgerEntry(entryId) {
+      if (!(await customConfirm('Delete this ledger entry?', 'Delete Entry', 'Delete'))) return;
+      appState.ledger = appState.ledger.filter(l => l.id !== entryId);
+      await persistState();
+      refreshUI(false);
+      showToast('Entry deleted.');
+    }
+
+    async function deleteTicket(ticketId) {
+      if (!(await customConfirm('Delete this ticket and its linked ledger entry?', 'Delete Ticket', 'Delete'))) return;
+      appState.tickets = appState.tickets.filter(t => t.id !== ticketId);
+      appState.ledger = appState.ledger.filter(l => l.ticketId !== ticketId);
+      await persistState();
+      refreshUI(false);
+      showToast('Ticket deleted.');
+    }
+
+    // ==================== PRECISION IRCTC QR & PDF PARSER ENGINE ====================
+    function parseIRCTCRawText(rawText) {
+      const text = (rawText || '').replace(/\r/g, '\n');
+
+      // Normalize common IRCTC QR delimiters so comma/pipe/semicolon separated QR strings parse cleanly
+      const normalizedForKv = text
+        .replace(/\|/g, '\n')
+        .replace(/;/g, '\n')
+        .replace(/,(?=\s*(?:PNR|Train|DOJ|Date|From|To|Class|Quota|Passenger|Age|Gender|Status|Ticket\s*Fare|IRCTC|Total|Boarding|Booking))/gi, '\n');
+
+      // 1. PNR (strictly 10 digits, ignoring 15-digit TXN ID)
+      let pnr = '';
+      const pnrMatch = normalizedForKv.match(/PNR\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{10})\b/i);
+      if (pnrMatch) {
+        pnr = pnrMatch[1];
+      } else {
+        const all10 = normalizedForKv.match(/\b\d{10}\b/g);
+        if (all10 && all10.length > 0) {
+          const nonMobile10 = all10.find(d => !/^[6-9]\d{9}$/.test(d));
+          pnr = nonMobile10 || all10[0];
+        }
+      }
+
+      // 2. Train No & Name
+      let trainNo = '';
+      let trainName = '';
+      const tNoMatch = normalizedForKv.match(/Train\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{4,5})\b/i);
+      const tNameMatch = normalizedForKv.match(/Train\s*Name\s*[:\-]?\s*([^\n,]+)/i);
+      if (tNoMatch) trainNo = tNoMatch[1].trim();
+      if (tNameMatch) trainName = tNameMatch[1].trim().replace(/\s*,\s*DOJ.*$/i, '').trim();
+
+      if (!trainNo || !trainName) {
+        const combo = normalizedForKv.match(/\b(\d{5})\s*\/\s*([A-Z0-9\s\-\.]+?)(?=\n|Class|Quota|THIRD|SECOND|SLEEPER|FIRST|AC|$)/i);
+        if (combo) {
+          if (!trainNo) trainNo = combo[1].trim();
+          if (!trainName) trainName = combo[2].trim();
+        }
+      }
+
+      // 3. Date of Journey -> YYYY-MM-DD
+      let journeyDate = '';
+      const dojMatch = normalizedForKv.match(/(?:DOJ|Date\s*Of\s*Journey|Journey\s*Date|Start\s*Date\*?|Departure\*?)\s*[:\-]?\s*(\d{1,2}-[A-Za-z]{3}-\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/i);
+      if (dojMatch) {
+        journeyDate = normalizeDateToISO(dojMatch[1]);
+      }
+
+      // 4. Precision From & To Station Codes (QR & ERS PDF)
+      let from = '';
+      let to = '';
+      const blacklist = new Set([
+        'ERS', 'GN', 'TQ', 'PT', 'SS', 'LD', 'HP', 'DF', 'FT', 'YU',
+        '1A', '2A', '3A', '3E', 'SL', 'CC', 'EC', '2S', 'EA', 'FC', 'VS',
+        'IRCTC', 'GST', 'INR', 'PNR', 'CNF', 'RAC', 'WL', 'LB', 'MB', 'UB', 'SLB', 'SUB',
+        'VIKALP', 'N/A', 'NA', 'YES', 'NO', 'IST', 'IT', 'THE', 'AND', 'FOR', 'WITH', 'CHECK', 'PRINT', 'SLIP', 'DOJ'
+      ]);
+
+      const allStationObjs = [...normalizedForKv.matchAll(/([A-Z][A-Z\s\.\-]{1,32}?)\s*\(([A-Z]{2,5})\)/g)]
+        .map(m => ({ name: m[1].trim(), code: m[2].trim() }))
+        .filter(item => !blacklist.has(item.code) && !/RESERVATION|SLIP|QUOTA|ECONOMY|SLEEPER|TIER|GENERAL|TATKAL|BOOKED|BOARDING|CHART|STATUS/i.test(item.name));
+
+      const qrFromMatch = normalizedForKv.match(/(?:^|\n|,)\s*(?:From|Origin|Source|Src)\s*[:\-]\s*([^\n,]+)/i);
+      const qrToMatch = normalizedForKv.match(/(?:^|\n|,)\s*(?:To|Dest|Destination)\s*[:\-]\s*([^\n,]+)/i);
+      if (qrFromMatch) {
+        const c = extractStationCode(qrFromMatch[1], blacklist);
+        if (c) from = c;
+      }
+      if (qrToMatch) {
+        const c = extractStationCode(qrToMatch[1], blacklist);
+        if (c) to = c;
+      }
+
+      if (!from || !to) {
+        const headerSliceMatch = normalizedForKv.match(/Booked\s*From[\s\S]{0,320}/i);
+        if (headerSliceMatch) {
+          const headerStations = [...headerSliceMatch[0].matchAll(/([A-Z][A-Z\s\.\-]{1,32}?)\s*\(([A-Z]{2,5})\)/g)]
+            .map(m => ({ name: m[1].trim(), code: m[2].trim() }))
+            .filter(item => !blacklist.has(item.code) && !/RESERVATION|SLIP|QUOTA|ECONOMY|SLEEPER|TIER|GENERAL|TATKAL|BOOKED|BOARDING/i.test(item.name));
+
+          if (headerStations.length >= 2) {
+            if (!from) from = headerStations[0].code;
+            const destCandidate = headerStations.length >= 3 ? headerStations[2] : headerStations[1];
+            if (!to && destCandidate && destCandidate.code !== from) {
+              to = destCandidate.code;
+            }
+          }
+        }
+      }
+
+      if ((!from || !to) && allStationObjs.length >= 2) {
+        if (!from) from = allStationObjs[0].code;
+        const pool = allStationObjs.length >= 3 ? allStationObjs.slice(2) : allStationObjs.slice(1);
+        const dest = pool.find(s => s.code !== from) || allStationObjs.slice(1).find(s => s.code !== from);
+        if (!to && dest) to = dest.code;
+      }
+
+      // 5. Class (Strictly matching valid Indian Railways travel classes like 1A, 2A, 3A, 3E, SL, CC, EC, 2S)
+      let cls = '';
+      const validClasses = ['1A', '2A', '3A', '3E', 'SL', 'CC', 'EC', '2S', 'EA', 'FC', 'VS'];
+      const qrClsMatch = normalizedForKv.match(/\bClass\s*[:\-]\s*([^\n,]+)/i);
+      if (qrClsMatch) {
+        const paren = qrClsMatch[1].match(/\(([123]A|3E|SL|CC|EC|2S|EA|FC|VS)\)/i);
+        if (paren) {
+          cls = paren[1].toUpperCase();
+        } else {
+          const token = qrClsMatch[1].trim().split(/[\s\(]/)[0].toUpperCase();
+          if (validClasses.includes(token)) cls = token;
+        }
+      }
+      if (!cls) {
+        const ersClassMatch = normalizedForKv.match(/(?:FIRST_AC|SECOND_AC|THIRD_AC_ECONOMY|THIRD_AC|SLEEPER|CHAIR_CAR|EXEC_CHAIR_CAR|SECOND_SITTING)\s*\(([123]A|3E|SL|CC|EC|2S|EA|FC|VS)\)/i)
+          || normalizedForKv.match(/\((1A|2A|3A|3E|SL|CC|EC|2S|EA|FC|VS)\)/);
+        if (ersClassMatch) cls = ersClassMatch[1].toUpperCase();
+      }
+
+      // 6. Passengers (QR format + ERS Table format)
+      const passengers = [];
+      const qrPaxRegex = /Passenger\s*Name\s*[:\-]\s*([^,\n]+)(?:[\s\S]{0,140}?Status\s*[:\-]\s*([^,\n]+))?/gi;
+      let pm;
+      while ((pm = qrPaxRegex.exec(normalizedForKv)) !== null) {
+        const pName = pm[1].trim();
+        let st = (pm[2] || '').trim().replace(/^CNF([A-Z0-9]+)\/(\d+)\/([A-Z]+)$/i, 'CNF/$1/$2/$3');
+        if (pName) passengers.push({ name: pName, status: st || 'CNF' });
+      }
+
+      if (!passengers.length) {
+        const ersPaxRegex = /\b\d+\.\s+([A-Z][A-Z\s]{2,30}?)\s+\d{1,3}\s+[MFTO]\s+((?:CNF|RAC|WL)[^\s\n]*)/g;
+        let em;
+        while ((em = ersPaxRegex.exec(normalizedForKv)) !== null) {
+          passengers.push({ name: em[1].trim(), status: em[2].trim() });
+        }
+      }
+
+      // 7. Fare Calculation
+      let baseFare = 0;
+      const qrTicketFare = normalizedForKv.match(/(?:Ticket\s*Fare|Fare)\s*[:\-]?\s*(?:Rs\.?|₹)?\s*([\d,]+\.?\d*)/i);
+      const qrCFee = normalizedForKv.match(/(?:IRCTC\s*C\s*Fee|Convenience\s*Fee)\s*[:\-]?\s*(?:Rs\.?|₹)?\s*([\d,]+\.?\d*)/i);
+      const totalAllIncl = normalizedForKv.match(/Total\s*Fare\s*(?:\(all\s*inclusive\))?\s*[:\-]?\s*(?:Rs\.?|₹)?\s*([\d,]+\.?\d*)/i);
+
+      if (qrTicketFare && qrCFee) {
+        const tf = parseFloat(qrTicketFare[1].replace(/,/g, '')) || 0;
+        const cf = parseFloat(qrCFee[1].replace(/,/g, '')) || 0;
+        baseFare = +(tf + cf).toFixed(2);
+      } else if (totalAllIncl) {
+        baseFare = parseFloat(totalAllIncl[1].replace(/,/g, '')) || 0;
+      } else if (qrTicketFare) {
+        baseFare = parseFloat(qrTicketFare[1].replace(/,/g, '')) || 0;
+      }
+
+      return {
+        pnr,
+        trainNo,
+        trainName,
+        journeyDate,
+        from,
+        to,
+        cls,
+        passengers,
+        paxCount: Math.max(1, passengers.length),
+        baseFare,
+        rawText: text
+      };
+    }
+
+    function extractStationCode(str, blacklist) {
+      if (!str) return '';
+      const paren = str.match(/\(([A-Z]{2,5})\)/);
+      if (paren && (!blacklist || !blacklist.has(paren[1]))) return paren[1];
+      const dash = str.match(/-\s*([A-Z]{2,5})\b/);
+      if (dash && (!blacklist || !blacklist.has(dash[1]))) return dash[1];
+      const clean = str.trim().split(/[,\n]/)[0].trim().toUpperCase();
+      if (/^[A-Z]{2,5}$/.test(clean) && (!blacklist || !blacklist.has(clean))) return clean;
+      return '';
+    }
+
+    function normalizeDateToISO(dStr) {
+      if (!dStr) return '';
+      const clean = dStr.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+      const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+      const m1 = clean.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+      if (m1) {
+        const dd = m1[1].padStart(2, '0');
+        const mm = months[m1[2].toLowerCase()] || '01';
+        return `${m1[3]}-${mm}-${dd}`;
+      }
+      const m2 = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+      return '';
+    }
+
+    // ==================== FILE UPLOAD (PDF + IMAGE QR) ====================
+    async function handleTicketFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      showToast(`Processing ${files.length} file(s)...`);
+      let addedCount = 0;
+
+      for (const file of files) {
+        try {
+          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            const parsed = await extractFromPDFFile(file);
+            if (parsed && (parsed.pnr || parsed.baseFare > 0)) {
+              enqueueExtractedTicket(parsed);
+              addedCount++;
+            }
+          } else if (file.type.startsWith('image/')) {
+            const parsed = await extractFromImageFile(file);
+            if (parsed && (parsed.pnr || parsed.baseFare > 0 || parsed.rawText)) {
+              enqueueExtractedTicket(parsed);
+              addedCount++;
+            }
+          }
+        } catch (err) {
+          console.error('File parse error:', err);
+        }
+      }
+
+      event.target.value = '';
+      if (addedCount > 0) {
+        const latest = extractedQueue[extractedQueue.length - 1];
+        loadExtractedTicketToForm(latest.pnr);
+        showToast(`Auto-Detected! PNR ${latest.pnr || 'Found'} | ${latest.from} → ${latest.to} | ${latest.cls} | Rs ${latest.baseFare}`);
+      } else {
+        showToast('No valid IRCTC QR or PNR found. Please upload a clear ticket PDF or QR image.');
+      }
+    }
+
+    async function extractFromPDFFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      let decodedQR = '';
+      let extractedText = '';
+
+      if (window.pdfjsLib) {
+        try {
+          const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: true });
+          const pdf = await loadingTask.promise;
+          const maxPages = Math.min(pdf.numPages || 1, 3);
+          const textParts = [];
+          for (let pNum = 1; pNum <= maxPages; pNum++) {
+            const page = await pdf.getPage(pNum);
+            const tc = await page.getTextContent();
+            textParts.push(tc.items.map(i => i.str).join('\n'));
+
+            if (!decodedQR && window.jsQR) {
+              const viewport = page.getViewport({ scale: 2.5 });
+              const canvas = document.createElement('canvas');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              const ctx = canvas.getContext('2d');
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const qrResult = jsQR(imgData.data, imgData.width, imgData.height);
+              if (qrResult && qrResult.data) decodedQR = qrResult.data;
+            }
+          }
+          extractedText = textParts.join('\n');
+        } catch (err) {
+          console.warn('PDF.js fallback:', err);
+        }
+      }
+
+      if (decodedQR) {
+        const qrParsed = parseIRCTCRawText(decodedQR);
+        if (extractedText) {
+          const pdfParsed = parseIRCTCRawText(extractedText);
+          return {
+            pnr: qrParsed.pnr || pdfParsed.pnr,
+            trainNo: qrParsed.trainNo || pdfParsed.trainNo,
+            trainName: qrParsed.trainName || pdfParsed.trainName,
+            journeyDate: qrParsed.journeyDate || pdfParsed.journeyDate,
+            from: qrParsed.from || pdfParsed.from,
+            to: qrParsed.to || pdfParsed.to,
+            cls: qrParsed.cls || pdfParsed.cls,
+            passengers: qrParsed.passengers.length ? qrParsed.passengers : pdfParsed.passengers,
+            paxCount: Math.max(qrParsed.paxCount, pdfParsed.paxCount),
+            baseFare: qrParsed.baseFare || pdfParsed.baseFare,
+            rawText: decodedQR
+          };
+        }
+        return qrParsed;
+      }
+
+      return parseIRCTCRawText(extractedText);
+    }
+
+    async function decodeQrFromCanvasMultiPass(img) {
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const barcodes = await detector.detect(img);
+          if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+            return barcodes[0].rawValue;
+          }
+        } catch (e) {}
+      }
+
+      if (!window.jsQR) return '';
+
+      const maxSizes = [1200, 800, 1600, 520];
+      for (const targetMax of maxSizes) {
+        const scale = Math.min(1, targetMax / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let imgData = ctx.getImageData(0, 0, w, h);
+        let code = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) return code.data;
+
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const val = gray < 145 ? 0 : 255;
+          d[i] = d[i + 1] = d[i + 2] = val;
+        }
+        code = jsQR(d, w, h, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) return code.data;
+      }
+
+      const crops = [
+        { sx: 0.15, sy: 0.15, sw: 0.7, sh: 0.7 },
+        { sx: 0.5, sy: 0.0, sw: 0.5, sh: 0.5 },
+        { sx: 0.0, sy: 0.0, sw: 0.5, sh: 0.5 }
+      ];
+      for (const c of crops) {
+        const cw = Math.max(1, Math.round(img.width * c.sw));
+        const ch = Math.max(1, Math.round(img.height * c.sh));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, Math.round(img.width * c.sx), Math.round(img.height * c.sy), cw, ch, 0, 0, cw, ch);
+        const imgData = ctx.getImageData(0, 0, cw, ch);
+        const code = jsQR(imgData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) return code.data;
+      }
+
+      return '';
+    }
+
+    function extractFromImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = async () => {
+            const rawQr = await decodeQrFromCanvasMultiPass(img);
+            if (rawQr) {
+              const parsed = parseIRCTCRawText(rawQr);
+              if (!parsed.pnr && !parsed.baseFare) {
+                parsed.rawText = rawQr;
+              }
+              return resolve(parsed);
+            }
+            resolve(null);
+          };
+          img.onerror = () => resolve(null);
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== LIVE CAMERA QR SCANNER ====================
+    function openScannerModal(mode, preselectCustomerId) {
+      populateCustomerDropdowns(preselectCustomerId || activeCustomerId || appState.customers[0]?.id);
+      const feeInput = document.getElementById('tfFeePerPax');
+      if (feeInput && (!feeInput.value || Number(feeInput.value) === 0)) {
+        feeInput.value = appState.profile?.defaultFeePerPax || 0;
+        recalcTicketFormTotals();
+      }
+      document.getElementById('scannerModal').classList.remove('hidden');
+      if (mode === 'qr') {
+        toggleCameraBox(true);
+      } else {
+        toggleCameraBox(false);
+        setTimeout(() => document.getElementById('ticketPdfInput').click(), 150);
+      }
+    }
+
+    function closeScannerModal() {
+      stopCameraStream();
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
+    async function toggleCameraBox(show) {
+      const box = document.getElementById('cameraContainer');
+      if (!show) {
+        stopCameraStream();
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const statusEl = document.getElementById('cameraStatusText');
+      statusEl.textContent = 'Starting camera...';
+
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Chrome blocks live camera on local/content files. Tap "Snap QR Camera" to take photo or pick QR image/PDF.';
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qrVideo');
+        video.srcObject = cameraStream;
+        await video.play();
+        statusEl.textContent = 'Auto-Detecting IRCTC QR Code...';
+        startLiveQRScanLoop();
+      } catch (err) {
+        statusEl.textContent = 'Camera permission denied/unavailable. Use "Snap QR Camera" or "Upload PDF".';
+      }
+    }
+
+    function stopCameraStream() {
+      if (scanLoopId) cancelAnimationFrame(scanLoopId);
+      scanLoopId = null;
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function startLiveQRScanLoop() {
+      const video = document.getElementById('qrVideo');
+      const canvas = document.getElementById('qrCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const tick = () => {
+        if (!cameraStream) return;
+        if (video.readyState === video.HAVE_ENOUGH_DATA && window.jsQR) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imgData.data, imgData.width, imgData.height);
+          if (code && code.data) {
+            const parsed = parseIRCTCRawText(code.data);
+            if (parsed.pnr || parsed.baseFare > 0) {
+              enqueueExtractedTicket(parsed);
+              loadExtractedTicketToForm(parsed.pnr);
+              toggleCameraBox(false);
+              showToast(`QR Auto-Detected! PNR ${parsed.pnr} | ${parsed.from} → ${parsed.to} | Rs ${parsed.baseFare}`);
+              return;
+            }
+          }
+        }
+        scanLoopId = requestAnimationFrame(tick);
+      };
+      scanLoopId = requestAnimationFrame(tick);
+    }
+
+    // ==================== BATCH EXTRACTED PNRS & FORM POPULATION ====================
+    function enqueueExtractedTicket(parsed) {
+      if (!parsed.pnr) parsed.pnr = String(Math.floor(1000000000 + Math.random() * 9000000000));
+      const existingIdx = extractedQueue.findIndex(x => x.pnr === parsed.pnr);
+      if (existingIdx >= 0) extractedQueue[existingIdx] = parsed;
+      else extractedQueue.push(parsed);
+      renderExtractedChips();
+    }
+
+    function renderExtractedChips() {
+      const box = document.getElementById('extractedPnrsBox');
+      if (!extractedQueue.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('extractedPnrCountLabel').textContent = `Extracted PNRs (${extractedQueue.length}): Click to load`;
+      document.getElementById('saveAllCount').textContent = extractedQueue.length;
+      document.getElementById('extractedPnrChips').innerHTML = extractedQueue.map(item => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3730A3] text-white text-[11px] font-extrabold">
+          <button type="button" onclick="loadExtractedTicketToForm('${item.pnr}')">${item.pnr}</button>
+          <button type="button" onclick="removeExtractedPnr('${item.pnr}')" class="opacity-75 hover:opacity-100">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function removeExtractedPnr(pnr) {
+      extractedQueue = extractedQueue.filter(x => x.pnr !== pnr);
+      renderExtractedChips();
+    }
+
+    function loadExtractedTicketToForm(pnr) {
+      const item = extractedQueue.find(x => x.pnr === pnr);
+      if (!item) return;
+
+      document.getElementById('tfPnr').value = item.pnr || '';
+      document.getElementById('tfTrainNo').value = item.trainNo || '';
+      document.getElementById('tfTrainName').value = item.trainName || '';
+      document.getElementById('tfJourneyDate').value = item.journeyDate || '';
+      document.getElementById('tfFrom').value = item.from || '';
+      document.getElementById('tfTo').value = item.to || '';
+      document.getElementById('tfClass').value = item.cls || '';
+      document.getElementById('tfFare').value = item.baseFare || 0;
+      document.getElementById('tfPaxCount').value = item.paxCount || 1;
+      document.getElementById('rawScannedPreview').textContent = item.rawText || '';
+
+      currentFormPassengers = item.passengers && item.passengers.length
+        ? JSON.parse(JSON.stringify(item.passengers))
+        : [];
+      updatePassengerSummaryPreview();
+      recalcTicketFormTotals();
+    }
+
+    function updatePassengerSummaryPreview() {
+      const count = Math.max(1, currentFormPassengers.length || Number(document.getElementById('tfPaxCount').value || 1));
+      document.getElementById('tfPaxHeader').textContent = `Passengers (${count})`;
+      if (currentFormPassengers.length) {
+        document.getElementById('tfPaxCount').value = currentFormPassengers.length;
+        document.getElementById('tfPaxPreview').textContent = currentFormPassengers
+          .map(p => `${p.name}${p.status ? ` (${p.status})` : ''}`)
+          .join(', ');
+      } else {
+        document.getElementById('tfPaxPreview').textContent = 'No passenger names added (click Edit to add)';
+      }
+    }
+
+    function recalcTicketFormTotals() {
+      const fare = parseFloat(document.getElementById('tfFare').value) || 0;
+      const pax = Math.max(1, parseInt(document.getElementById('tfPaxCount').value) || 1);
+      const feePerPax = parseFloat(document.getElementById('tfFeePerPax').value) || 0;
+      const paidNow = parseFloat(document.getElementById('tfPaidNow').value) || 0;
+
+      const extra = +(pax * feePerPax).toFixed(2);
+      const total = +(fare + extra).toFixed(2);
+      const due = Math.max(0, +(total - paidNow).toFixed(2));
+
+      document.getElementById('calcFare').textContent = formatShortMoney(fare);
+      document.getElementById('calcExtra').textContent = formatShortMoney(extra);
+      document.getElementById('calcTotal').textContent = formatShortMoney(total);
+      document.getElementById('calcDue').textContent = formatShortMoney(due);
+      document.getElementById('tfPaxHeader').textContent = `Passengers (${pax})`;
+    }
+
+    function clearTicketForm() {
+      document.getElementById('ticketEntryForm').reset();
+      document.getElementById('tfFeePerPax').value = appState.profile?.defaultFeePerPax || 0;
+      currentFormPassengers = [];
+      document.getElementById('rawScannedPreview').textContent = 'No raw scan data yet.';
+      updatePassengerSummaryPreview();
+      recalcTicketFormTotals();
+    }
+
+    // ==================== PASSENGER EDITOR MODAL ====================
+    function openPaxEditorModal() {
+      if (!currentFormPassengers.length) {
+        const cnt = Math.max(1, parseInt(document.getElementById('tfPaxCount').value) || 1);
+        for (let i = 0; i < cnt; i++) currentFormPassengers.push({ name: '', status: 'CNF' });
+      }
+      renderPaxEditorRows();
+      document.getElementById('paxEditorModal').classList.remove('hidden');
+    }
+    function closePaxEditorModal() { document.getElementById('paxEditorModal').classList.add('hidden'); }
+
+    function renderPaxEditorRows() {
+      document.getElementById('paxEditorList').innerHTML = currentFormPassengers.map((p, idx) => `
+        <div class="flex items-center gap-1.5">
+          <input type="text" value="${p.name}" oninput="currentFormPassengers[${idx}].name=this.value" placeholder="Passenger ${idx + 1} Name" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input type="text" value="${p.status}" oninput="currentFormPassengers[${idx}].status=this.value" placeholder="CNF/M1/1/LB" class="w-28 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          <button type="button" onclick="currentFormPassengers.splice(${idx},1);renderPaxEditorRows()" class="px-2 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+    function addBlankPassengerRow() {
+      currentFormPassengers.push({ name: '', status: 'CNF' });
+      renderPaxEditorRows();
+    }
+    function applyPaxEditor() {
+      currentFormPassengers = currentFormPassengers.filter(p => p.name.trim() !== '');
+      updatePassengerSummaryPreview();
+      recalcTicketFormTotals();
+      closePaxEditorModal();
+    }
+
+    // ==================== SAVE TICKET TO KHATA ====================
+    async function saveSingleTicketForm(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('tfCustomer').value;
+      if (!customerId) {
+        showToast('Please select or add a customer using "+ New" first!');
+        return;
+      }
+      const pnr = document.getElementById('tfPnr').value.trim();
+      const dupTicket = appState.tickets.find(t => (t.pnr || '').trim() === pnr);
+      if (dupTicket) {
+        const proceed = await customConfirm(`PNR ${pnr} is already saved in your ticket list. Do you still want to save it again?`, 'Duplicate PNR Warning', 'Save Anyway');
+        if (!proceed) return;
+      }
+      const trainNo = document.getElementById('tfTrainNo').value.trim();
+      const trainName = document.getElementById('tfTrainName').value.trim();
+      const journeyDate = document.getElementById('tfJourneyDate').value;
+      const from = document.getElementById('tfFrom').value.trim().toUpperCase();
+      const to = document.getElementById('tfTo').value.trim().toUpperCase();
+      const cls = document.getElementById('tfClass').value.trim().toUpperCase();
+      const baseFare = parseFloat(document.getElementById('tfFare').value) || 0;
+      const paxCount = Math.max(1, parseInt(document.getElementById('tfPaxCount').value) || 1);
+      const feePerPax = parseFloat(document.getElementById('tfFeePerPax').value) || 0;
+      const paidAmount = parseFloat(document.getElementById('tfPaidNow').value) || 0;
+
+      await commitTicketRecord({
+        customerId, pnr, trainNo, trainName, journeyDate, from, to, cls,
+        passengers: [...currentFormPassengers],
+        paxCount, baseFare, feePerPax, paidAmount
+      });
+
+      removeExtractedPnr(pnr);
+      clearTicketForm();
+      closeScannerModal();
+      refreshUI(false);
+      showToast(`PNR ${pnr} saved and updated in Khata!`);
+    }
+
+    async function saveAllExtractedPnrs() {
+      const customerId = document.getElementById('tfCustomer').value;
+      if (!customerId) {
+        showToast('Please select a customer first!');
+        return;
+      }
+      const feePerPax = parseFloat(document.getElementById('tfFeePerPax').value) || 0;
+      const count = extractedQueue.length;
+      for (const item of extractedQueue) {
+        await commitTicketRecord({
+          customerId,
+          pnr: item.pnr,
+          trainNo: item.trainNo,
+          trainName: item.trainName,
+          journeyDate: item.journeyDate,
+          from: item.from,
+          to: item.to,
+          cls: item.cls,
+          passengers: item.passengers || [],
+          paxCount: item.paxCount || 1,
+          baseFare: item.baseFare || 0,
+          feePerPax,
+          paidAmount: 0
+        });
+      }
+      extractedQueue = [];
+      renderExtractedChips();
+      clearTicketForm();
+      closeScannerModal();
+      refreshUI(false);
+      showToast(`${count} ticket(s) saved to Khata!`);
+    }
+
+    async function commitTicketRecord(data) {
+      const extraTotal = +(data.paxCount * data.feePerPax).toFixed(2);
+      const totalPayable = +(data.baseFare + extraTotal).toFixed(2);
+      const ticketId = 'T' + Date.now() + Math.floor(Math.random() * 999);
+      const nowISO = new Date().toISOString();
+
+      appState.tickets.unshift({
+        id: ticketId,
+        ...data,
+        extraTotal,
+        totalPayable,
+        createdAt: nowISO
+      });
+
+      appState.ledger.unshift({
+        id: 'L' + Date.now() + Math.floor(Math.random() * 999),
+        customerId: data.customerId,
+        type: 'debit',
+        amount: totalPayable,
+        mode: 'TICKET',
+        note: `Ticket PNR: ${data.pnr} (${data.trainName || data.trainNo || 'IRCTC'})`,
+        ticketId,
+        createdAt: nowISO
+      });
+
+      if (data.paidAmount > 0) {
+        appState.ledger.unshift({
+          id: 'LP' + Date.now() + Math.floor(Math.random() * 999),
+          customerId: data.customerId,
+          type: 'credit',
+          amount: +data.paidAmount.toFixed(2),
+          mode: 'UPI',
+          note: `Paid for PNR: ${data.pnr}`,
+          ticketId,
+          createdAt: nowISO
+        });
+      }
+      await persistState();
+    }
+
+    // ==================== REFUNDS MODAL ====================
+    function openRefundModal() {
+      renderRefundList();
+      document.getElementById('refundModal').classList.remove('hidden');
+    }
+    function closeRefundModal() { document.getElementById('refundModal').classList.add('hidden'); }
+
+    async function addRefundEntry(e) {
+      e.preventDefault();
+      const pnr = document.getElementById('refPnr').value.trim();
+      const amount = parseFloat(document.getElementById('refAmount').value) || 0;
+      const note = document.getElementById('refNote').value.trim();
+      if (!pnr || amount <= 0) return;
+
+      appState.refunds.unshift({ id: 'R' + Date.now(), pnr, amount, note, recovered: false, createdAt: new Date().toISOString() });
+      await persistState();
+      e.target.reset();
+      renderRefundList();
+      refreshUI(false);
+      showToast('Pending refund entry added.');
+    }
+
+    async function toggleRefundRecovered(id) {
+      const r = appState.refunds.find(x => x.id === id);
+      if (r) r.recovered = !r.recovered;
+      await persistState();
+      renderRefundList();
+      refreshUI(false);
+    }
+
+    function renderRefundList() {
+      const box = document.getElementById('refundListContainer');
+      if (!appState.refunds.length) {
+        box.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">No failed tickets or pending refunds.</p>`;
+        return;
+      }
+      box.innerHTML = appState.refunds.map(r => `
+        <div class="p-3 rounded-xl border ${r.recovered ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-200'} flex items-center justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-slate-900">PNR/Txn: ${r.pnr}</p>
+            <p class="text-[11px] text-slate-500">${r.note || 'IRCTC Failed Txn'}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-extrabold text-amber-700">₹ ${formatMoney(r.amount)}</p>
+            <button onclick="toggleRefundRecovered('${r.id}')" class="text-[10px] font-extrabold ${r.recovered ? 'text-emerald-700' : 'text-indigo-600'} underline">
+              ${r.recovered ? '✓ Recovered' : 'Mark Recovered'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== WHATSAPP SHARE & A4 STATEMENT PDF ====================
+    function shareCustomerWhatsApp() {
+      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      if (!cust) return;
+      const bal = getCustomerBalance(cust.id);
+      const agent = appState.profile?.name || 'CYBERSELLER AGENT';
+      const msg = `*${agent} - Khata Statement*\nCustomer: ${cust.name}\nTotal Tickets/Udhaar: Rs ${formatMoney(bal.totalGave)}\nTotal Jama/Paid: Rs ${formatMoney(bal.totalGot)}\n*Net Balance Due: Rs ${formatMoney(Math.abs(bal.netDue))}* (${bal.netDue >= 0 ? 'Due' : 'Advance'})`;
+      window.open(`https://wa.me/91${cust.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function generateUpiQrDataUrl(upiId, agentName, amount) {
+      if (!upiId || !window.QRCode) return '';
+      try {
+        const tempDiv = document.createElement('div');
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(agentName || 'CYBERSELLER AGENT')}&cu=INR${amount > 0 ? `&am=${amount.toFixed(2)}` : ''}`;
+        new QRCode(tempDiv, {
+          text: upiUrl,
+          width: 140,
+          height: 140,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        const canvas = tempDiv.querySelector('canvas');
+        if (canvas) return canvas.toDataURL('image/png');
+        const img = tempDiv.querySelector('img');
+        if (img && img.src) return img.src;
+      } catch (e) {}
+      return '';
+    }
+
+    function formatShortStatementDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '-';
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        year: '2-digit'
+      }).formatToParts(d);
+      const m = {};
+      parts.forEach(p => { m[p.type] = p.value; });
+      return `${m.day} ${m.month} ${m.year}`;
+    }
+
+    function buildCustomerA4StatementHTML(cust) {
+      const prof = appState.profile || {};
+      const agentName = (prof.name || 'CYBERSELLER AGENT').toUpperCase();
+      const agentPhone = prof.phone || '';
+      const upiId = (prof.upiId || '').trim();
+      const themePrimary = getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim() || '#1A2B7B';
+
+      const now = new Date();
+      const { dateStr: todayStr } = getISTDateParts(now);
+      const { dateStr: yesterdayStr } = getISTDateParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+      const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
+
+      const filteredEntries = appState.ledger
+        .filter(l => l.customerId === cust.id)
+        .filter(l => {
+          const p = getISTDateParts(l.createdAt);
+          if (cdFilter === 'today') return p.dateStr === todayStr;
+          if (cdFilter === 'yesterday') return p.dateStr === yesterdayStr;
+          if (cdFilter === '7days') return p.dateStr >= sevenDaysAgoStr && p.dateStr <= todayStr;
+          return true;
+        })
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+      let runningBal = 0;
+      let totalDebit = 0;
+      let totalCredit = 0;
+      let totalExtraChg = 0;
+
+      const rowsHtml = filteredEntries.map(e => {
+        const amt = Number(e.amount || 0);
+        const linkedTicket = e.ticketId ? appState.tickets.find(t => t.id === e.ticketId) : null;
+        const extraChg = (e.type === 'debit' && linkedTicket) ? Number(linkedTicket.extraTotal || 0) : 0;
+
+        if (e.type === 'debit') {
+          totalDebit += amt;
+          totalExtraChg += extraChg;
+          runningBal = +(runningBal + amt).toFixed(2);
+        } else {
+          totalCredit += amt;
+          runningBal = +(runningBal - amt).toFixed(2);
+        }
+
+        let desc = e.note || (e.type === 'debit' ? 'Debit entry' : 'Credit entry (customer jama)');
+        if (linkedTicket && e.type === 'debit') {
+          const route = (linkedTicket.from && linkedTicket.to) ? ` (${linkedTicket.trainNo ? linkedTicket.trainNo + ' ' : ''}${linkedTicket.from}-${linkedTicket.to})` : '';
+          desc = `PNR: ${linkedTicket.pnr}${route} [Fare: Rs ${formatMoney(linkedTicket.baseFare)}]`;
+        }
+
+        return `
+          <tr style="border-bottom:1px solid #E2E8F0;">
+            <td style="padding:8px 10px;font-size:11px;font-weight:700;color:#1E293B;white-space:nowrap;vertical-align:top;">${formatShortStatementDate(e.createdAt)}</td>
+            <td style="padding:8px 10px;font-size:11px;font-weight:600;color:#1E293B;line-height:1.35;vertical-align:top;">${desc}</td>
+            <td style="padding:8px 10px;font-size:11px;font-weight:700;color:${extraChg > 0 ? '#1E293B' : '#94A3B8'};text-align:right;white-space:nowrap;vertical-align:top;">${extraChg > 0 ? 'Rs ' + formatMoney(extraChg) : '-'}</td>
+            <td style="padding:8px 10px;font-size:11px;font-weight:800;color:#E11D48;text-align:right;white-space:nowrap;vertical-align:top;">${e.type === 'debit' ? 'Rs ' + formatMoney(amt) : '-'}</td>
+            <td style="padding:8px 10px;font-size:11px;font-weight:800;color:#059669;text-align:right;white-space:nowrap;vertical-align:top;">${e.type === 'credit' ? 'Rs ' + formatMoney(amt) : '-'}</td>
+            <td style="padding:8px 10px;font-size:11px;font-weight:800;color:#0F172A;text-align:right;white-space:nowrap;vertical-align:top;">Rs ${formatMoney(runningBal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const netDue = +(totalDebit - totalCredit).toFixed(2);
+      const qrImgSrc = prof.customQrDataUrl || generateUpiQrDataUrl(upiId, agentName, netDue > 0 ? netDue : 0);
+      const periodLabel = cdFilter === 'today' ? 'Today' : cdFilter === 'yesterday' ? 'Yesterday' : cdFilter === '7days' ? 'Last 7 Days' : 'All Time Ledger';
+
+      const istStamp = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }) + ' • ' +
+                       now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+
+      const qrCenterBlock = (qrImgSrc || upiId) ? `
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${qrImgSrc ? `<img src="${qrImgSrc}" style="width:86px;height:86px;object-fit:contain;border:1px solid #E2E8F0;border-radius:6px;padding:2px;background:#fff;" />` : ''}
+          <div>
+            <div style="display:inline-block;background:#DCFCE7;color:#047857;font-size:9px;font-weight:800;padding:3px 16px;border-radius:4px;letter-spacing:0.5px;">SCAN &amp; PAY</div>
+            ${upiId ? `<div style="font-size:12px;font-weight:800;color:#0F172A;margin-top:4px;">${upiId}</div>` : ''}
+            <div style="font-size:10px;font-weight:700;color:#475569;margin-top:2px;">GPay &nbsp;PhonePe &nbsp;Paytm &nbsp;BHIM</div>
+            <div style="font-size:9.5px;font-weight:600;color:#94A3B8;margin-top:1px;">Instant QR / UPI Settlement</div>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div style="width:760px;min-height:1060px;font-family:'Inter',Arial,sans-serif;color:#0F172A;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <!-- TOP NAVY HEADER -->
+            <div style="background:${themePrimary};color:#FFFFFF;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:22px;font-weight:900;letter-spacing:0.3px;">CYBERSELLER AGENT</span>
+                  <span style="background:#10B981;color:#FFFFFF;font-size:9px;font-weight:800;padding:3px 8px;border-radius:4px;letter-spacing:0.5px;">VERIFIED KHATA</span>
+                </div>
+                <div style="font-size:10.5px;font-weight:700;color:#CBD5E1;margin-top:4px;letter-spacing:0.4px;">DIGITAL RAILWAY KHATA &amp; PASSENGER STATEMENT (IST)</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:13px;font-weight:800;">Agent: ${agentName}</div>
+                ${agentPhone ? `<div style="font-size:11px;font-weight:600;color:#E2E8F0;margin-top:2px;">Mob: +91 ${agentPhone}</div>` : ''}
+                <div style="font-size:10.5px;font-weight:700;color:#93C5FD;margin-top:2px;">IST: ${istStamp}</div>
+              </div>
+            </div>
+
+            <div style="padding:18px 24px 20px 24px;">
+              <!-- CUSTOMER + QR + STATEMENT META ROW -->
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #E2E8F0;">
+                <div>
+                  <div style="font-size:16px;font-weight:900;color:#0F172A;text-transform:uppercase;">${cust.name}</div>
+                  <div style="font-size:11.5px;font-weight:700;color:#475569;margin-top:3px;">Phone: +91 ${cust.phone}</div>
+                  <div style="font-size:10.5px;font-weight:600;color:#94A3B8;margin-top:2px;">Passenger Khata Account</div>
+                </div>
+
+                ${qrCenterBlock}
+
+                <div style="text-align:right;">
+                  <div style="font-size:12px;font-weight:800;color:#0F172A;">Customer ID: #${cust.id.slice(-9)}</div>
+                  <div style="font-size:11px;font-weight:600;color:#475569;margin-top:3px;">Statement: ${periodLabel}</div>
+                  <div style="font-size:11px;font-weight:700;color:#475569;margin-top:2px;">Period Entries: ${filteredEntries.length}</div>
+                </div>
+              </div>
+
+              <!-- 3 SUMMARY CARDS -->
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;">
+                <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:8px;padding:12px;text-align:center;">
+                  <div style="font-size:9.5px;font-weight:800;color:#9F1239;text-transform:uppercase;">TOTAL DEBIT (TICKETS + PREV)</div>
+                  <div style="font-size:18px;font-weight:900;color:#E11D48;margin-top:4px;">Rs ${formatMoney(totalDebit)}</div>
+                  <div style="font-size:9.5px;font-weight:700;color:#BE123C;margin-top:3px;">Extra Charges: Rs ${formatMoney(totalExtraChg)}</div>
+                </div>
+                <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:12px;text-align:center;">
+                  <div style="font-size:9.5px;font-weight:800;color:#065F46;text-transform:uppercase;">TOTAL RECEIVED (YOU GOT)</div>
+                  <div style="font-size:18px;font-weight:900;color:#059669;margin-top:4px;">Rs ${formatMoney(totalCredit)}</div>
+                  <div style="font-size:9.5px;font-weight:700;color:#047857;margin-top:3px;">Verified Payments</div>
+                </div>
+                <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:12px;text-align:center;">
+                  <div style="font-size:9.5px;font-weight:800;color:#92400E;text-transform:uppercase;">NET BALANCE DUE (KUL BAKI)</div>
+                  <div style="font-size:18px;font-weight:900;color:#D97706;margin-top:4px;">Rs ${formatMoney(Math.abs(netDue))}</div>
+                  <div style="font-size:9.5px;font-weight:700;color:#B45309;margin-top:3px;">${netDue >= 0 ? 'Customer Pending Due' : 'Customer Advance Credit'}</div>
+                </div>
+              </div>
+
+              <!-- LEDGER TABLE -->
+              <table style="width:100%;border-collapse:collapse;margin-top:16px;border:1px solid #CBD5E1;">
+                <thead>
+                  <tr style="background:${themePrimary};color:#FFFFFF;">
+                    <th style="padding:9px 10px;font-size:10.5px;font-weight:800;text-align:left;width:13%;">Date</th>
+                    <th style="padding:9px 10px;font-size:10.5px;font-weight:800;text-align:left;width:39%;">Transaction Details</th>
+                    <th style="padding:9px 10px;font-size:10.5px;font-weight:800;text-align:right;width:11%;">Extra Chg</th>
+                    <th style="padding:9px 10px;font-size:10.5px;font-weight:800;text-align:right;width:12%;">Debit (You Gave)</th>
+                    <th style="padding:9px 10px;font-size:10.5px;font-weight:800;text-align:right;width:12%;">Credit (You Got)</th>
+                    <th style="padding:9px 10px;font-size:10.5px;font-weight:800;text-align:right;width:13%;">Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml || `<tr><td colspan="6" style="padding:14px;text-align:center;font-size:11px;color:#64748B;">No transactions recorded for this period.</td></tr>`}
+                </tbody>
+                <tfoot>
+                  <tr style="background:${themePrimary};color:#FFFFFF;font-weight:800;">
+                    <td style="padding:9px 10px;font-size:10.5px;">TOTAL</td>
+                    <td style="padding:9px 10px;font-size:10.5px;">Period Records: ${filteredEntries.length}</td>
+                    <td style="padding:9px 10px;font-size:10.5px;text-align:right;">Rs ${formatMoney(totalExtraChg)}</td>
+                    <td style="padding:9px 10px;font-size:10.5px;text-align:right;">Rs ${formatMoney(totalDebit)}</td>
+                    <td style="padding:9px 10px;font-size:10.5px;text-align:right;">Rs ${formatMoney(totalCredit)}</td>
+                    <td style="padding:9px 10px;font-size:10.5px;text-align:right;">Rs ${formatMoney(Math.abs(netDue))}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- FOOTER NOTE -->
+          <div style="padding:12px 24px 16px 24px;border-top:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;color:#64748B;">
+            <span>Kindly verify all PNR &amp; fare details. Scan QR or use UPI ID for instant settlement.</span>
+            <span style="color:${themePrimary};font-weight:800;">Computer Generated Official Railway Statement</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function generateA4PdfBlob(cust) {
+      const container = document.createElement('div');
+      container.style.position = 'fixed';
+      container.style.left = '-9999px';
+      container.style.top = '0';
+      container.style.width = '760px';
+      container.style.background = '#FFFFFF';
+      container.innerHTML = buildCustomerA4StatementHTML(cust);
+      document.body.appendChild(container);
+
+      const fileName = `${cust.name.replace(/[^a-z0-9]/gi, '_')}_Statement_${getISTDateParts().dateStr}.pdf`;
+      try {
+        if (window.html2pdf) {
+          const opt = {
+            margin: [6, 6, 6, 6],
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          };
+          const blob = await html2pdf().set(opt).from(container.firstElementChild).outputPdf('blob');
+          document.body.removeChild(container);
+          return { blob, fileName };
+        }
+      } catch (err) {
+        console.error('html2pdf error:', err);
+      }
+      document.body.removeChild(container);
+      return { blob: null, fileName };
+    }
+
+    async function downloadCustomerStatementPDF() {
+      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      if (!cust) return;
+      showToast('Generating A4 Statement PDF...');
+      const { blob, fileName } = await generateA4PdfBlob(cust);
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast(`A4 PDF Downloaded: ${fileName}`);
+      } else {
+        printCustomerStatement();
+      }
+    }
+
+    async function sendCustomerStatementPDF() {
+      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      if (!cust) return;
+      showToast('Preparing A4 PDF for WhatsApp...');
+      const { blob, fileName } = await generateA4PdfBlob(cust);
+      const bal = getCustomerBalance(cust.id);
+      const agent = appState.profile?.name || 'CYBERSELLER AGENT';
+      const caption = `*${agent} - Official Khata Statement*\nCustomer: ${cust.name}\nTotal Debit: Rs ${formatMoney(bal.totalGave)}\nTotal Paid: Rs ${formatMoney(bal.totalGot)}\n*Net Balance Due: Rs ${formatMoney(Math.abs(bal.netDue))}*`;
+
+      if (blob) {
+        const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title: `${cust.name} - Statement PDF`,
+              text: caption
+            });
+            showToast('PDF shared successfully!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      const cleanPhone = cust.phone.replace(/\D/g, '').slice(-10);
+      window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(caption + '\n\n(A4 Statement PDF downloaded — attach & send here)')}`, '_blank');
+      showToast('A4 PDF downloaded & WhatsApp opened!');
+    }
+
+    function printCustomerStatement() {
+      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      if (!cust) return;
+      const printDiv = document.getElementById('printArea');
+      printDiv.classList.remove('hidden');
+      printDiv.innerHTML = buildCustomerA4StatementHTML(cust);
+      const hidePrintArea = () => {
+        printDiv.classList.add('hidden');
+        window.removeEventListener('afterprint', hidePrintArea);
+      };
+      window.addEventListener('afterprint', hidePrintArea);
+      window.print();
+      setTimeout(hidePrintArea, 2000);
+    }
+
+    // ==================== BACKUP, RESTORE, PC AUTO-SYNC & FACTORY RESET ====================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `CybersellerAgent_Backup_${getISTDateParts().dateStr}.json`;
+      a.click();
+      showToast('Backup (.json) file downloaded!');
+    }
+
+    function importBackupFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.customers || !parsed.ledger) throw new Error('Invalid format');
+          appState = { ...appState, ...parsed };
+          await persistState();
+          document.getElementById('setupScreen').classList.add('hidden');
+          refreshUI(false);
+          showToast('All data restored from backup!');
+        } catch (err) {
+          showToast('Please select a valid Agent Hisab Backup (.json) file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    const APP_THEMES = {
+      navy:    { label: 'Classic Navy', primary: '#1A2B7B', dark: '#111D5E', accent: '#4F46E5', bg: '#F3F5F9' },
+      emerald: { label: 'Emerald Green', primary: '#065F46', dark: '#064E3B', accent: '#059669', bg: '#F0FDF4' },
+      purple:  { label: 'Royal Purple', primary: '#4C1D95', dark: '#3B0764', accent: '#7C3AED', bg: '#F5F3FF' },
+      crimson: { label: 'Crimson Red', primary: '#9F1239', dark: '#881337', accent: '#E11D48', bg: '#FFF1F2' },
+      slate:   { label: 'Dark Slate', primary: '#0F172A', dark: '#020617', accent: '#334155', bg: '#F1F5F9' },
+      teal:    { label: 'Ocean Teal', primary: '#115E59', dark: '#134E4A', accent: '#0D9488', bg: '#F0FDFA' }
+    };
+
+    async function applyAppTheme(themeKey, skipSave = false) {
+      const t = APP_THEMES[themeKey] || APP_THEMES.navy;
+      document.documentElement.style.setProperty('--brand-primary', t.primary);
+      document.documentElement.style.setProperty('--brand-dark', t.dark);
+      document.documentElement.style.setProperty('--brand-accent', t.accent);
+      document.documentElement.style.setProperty('--app-bg', t.bg);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', t.primary);
+
+      const labelEl = document.getElementById('activeThemeLabel');
+      if (labelEl) labelEl.textContent = t.label;
+
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        if (btn.getAttribute('data-theme-btn') === themeKey) {
+          btn.classList.remove('border', 'border-slate-200');
+          btn.classList.add('border-2', 'border-[#1A2B7B]', 'theme-border');
+        } else {
+          btn.classList.remove('border-2', 'border-[#1A2B7B]', 'theme-border');
+          btn.classList.add('border', 'border-slate-200');
+        }
+      });
+
+      if (!skipSave) {
+        appState.theme = themeKey;
+        await persistState();
+        showToast(`Theme changed to ${t.label}`);
+      }
+    }
+
+    async function linkFolderOrFileAutoSync() {
+      if (window.showDirectoryPicker) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          pcDirHandle = dirHandle;
+          pcFileHandle = null;
+          await persistHandleToIDB('cyberseller_dir_handle', dirHandle);
+          await persistState();
+          showToast(`Auto-backup linked to folder: ${dirHandle.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (window.showSaveFilePicker) {
+        try {
+          const fileHandle = await window.showSaveFilePicker({
+            suggestedName: 'CybersellerAgent_AutoBackup.json',
+            types: [{ description: 'JSON Backup Database', accept: { 'application/json': ['.json'] } }]
+          });
+          pcFileHandle = fileHandle;
+          pcDirHandle = null;
+          await persistHandleToIDB('cyberseller_file_handle', fileHandle);
+          await persistState();
+          showToast(`Auto-backup linked to file: ${fileHandle.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      exportBackupJSON();
+      showToast('Folder API not supported in this mobile browser — Manual Backup downloaded & Offline Auto-Storage is active!');
+    }
+
+    async function factoryResetAll() {
+      if (!(await customConfirm('Warning: All customers, tickets, ledger entries, and profile data will be permanently deleted. Continue?', 'Factory Reset', 'Reset All'))) return;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      await saveToIDB('');
+      appState = { profile: null, customers: [], tickets: [], ledger: [], refunds: [] };
+      document.getElementById('setupScreen').classList.remove('hidden');
+      showToast('All data has been reset.');
+    }
+
+    // Boot
+    window.onload = function () {
+      initApp();
+    };
+  </script>
+</body>
+</html>
