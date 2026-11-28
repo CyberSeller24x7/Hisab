@@ -6,8 +6,7 @@
   <meta name="theme-color" content="#1A2B7B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CYBERSELLER AGENT - Railway Agent Khata</title>
-  <!-- Tailwind CSS, jsQR, QRCodeJS, html2pdf.js, PDF.js, and Google Fonts -->
+  <title>CYBERSELLER AGENT - Multi-Agent Railway Khata</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -28,8 +27,6 @@
     .theme-bg { background-color: var(--brand-primary) !important; }
     .theme-text { color: var(--brand-primary) !important; }
     .theme-border { border-color: var(--brand-primary) !important; }
-    .theme-accent-bg { background-color: var(--brand-accent) !important; }
-    .theme-accent-text { color: var(--brand-accent) !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
@@ -53,33 +50,64 @@
 <body class="flex justify-center min-h-screen">
   <div id="appShell" class="w-full max-w-[440px] bg-[#F3F5F9] min-h-screen shadow-2xl relative flex flex-col pb-24">
 
-    <!-- ==================== FIRST TIME SETUP SCREEN ==================== -->
-    <div id="setupScreen" class="hidden fixed inset-0 z-50 bg-[#1A2B7B] theme-bg flex items-center justify-center p-5">
-      <div class="w-full max-w-[400px] bg-white rounded-3xl p-6 shadow-2xl">
-        <div class="flex items-center gap-3 mb-4">
+    <!-- ==================== AGENT LOGIN / ACCOUNT GATEWAY ==================== -->
+    <div id="setupScreen" class="hidden fixed inset-0 z-50 bg-[#1A2B7B] theme-bg flex items-center justify-center p-4 overflow-y-auto">
+      <div class="w-full max-w-[400px] bg-white rounded-3xl p-5 shadow-2xl my-auto space-y-4">
+        <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-[#1A2B7B] text-white flex items-center justify-center font-extrabold text-xl shadow-md">🚆</div>
           <div>
             <h1 class="text-xl font-extrabold text-[#1A2B7B] tracking-tight">CYBERSELLER AGENT</h1>
-            <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Railway Agent Khata Setup</p>
+            <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Multi-Agent Cloud Khata</p>
           </div>
         </div>
-        <p class="text-xs text-slate-500 mb-5 leading-relaxed">Set up your agent account to get started. All ledger and ticket data stays safely stored offline on your device.</p>
-        <form id="setupForm" class="space-y-3.5">
+
+        <p class="text-xs text-slate-500 leading-relaxed">Sign in with your Agent Mobile Number to load your dedicated cloud & offline Khata, or create a new agent account.</p>
+
+        <!-- Saved Agents on this Browser / Cloud -->
+        <div id="savedAgentsBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-indigo-900 uppercase">Saved / Cloud Agents</span>
+            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Ready</span>
+          </div>
+          <div id="savedAgentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <form id="setupForm" class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Agent / Business Name *</label>
-            <input type="text" id="setupName" required placeholder="Enter your name or agency name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">10-Digit Agent Mobile Number *</label>
+            <input type="tel" id="setupPhone" required maxlength="10" oninput="onLoginPhoneInput()" placeholder="Enter 10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold tracking-wide focus:outline-none focus:border-[#1A2B7B]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
-            <input type="tel" id="setupPhone" required maxlength="10" placeholder="Enter 10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Agent / Agency Name *</label>
+            <input type="text" id="setupName" required placeholder="Enter agent or agency name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-[#1A2B7B] hover:bg-blue-900 text-white font-bold text-sm shadow-lg transition mt-2">
-            Start & Open Khata
+          <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-[#1A2B7B] hover:bg-blue-900 text-white font-extrabold text-sm shadow-lg transition">
+            Login / Create Agent Khata
           </button>
         </form>
-        <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+
+        <!-- GitHub Server Auto-Sync Connection -->
+        <details id="loginGhDetails" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs">
+          <summary class="cursor-pointer font-extrabold text-slate-700 flex items-center justify-between">
+            <span>☁️ Connect GitHub Cloud Server (All Agents)</span>
+            <span id="ghConnectedDot" class="text-[10px] font-bold text-slate-400">Configure</span>
+          </summary>
+          <div class="mt-2.5 space-y-2 pt-2 border-t border-slate-200">
+            <p class="text-[10px] text-slate-500">Connect your GitHub repository so all agents logging into this link automatically sync their separate Khata data.</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="text" id="loginGhOwner" placeholder="GitHub Username" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+              <input type="text" id="loginGhRepo" placeholder="Repo (e.g. Hisab)" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+            </div>
+            <input type="password" id="loginGhToken" placeholder="GitHub Personal Access Token" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+            <button type="button" onclick="saveGitHubConfigFromLogin()" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+              Save & Fetch All Agents from GitHub
+            </button>
+          </div>
+        </details>
+
+        <div class="pt-1 border-t border-slate-100 text-center">
           <label class="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">
-            Or restore from an existing Backup (.json) file
+            Or restore from Backup (.json) file
             <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
           </label>
         </div>
@@ -89,23 +117,21 @@
     <!-- ==================== TOP STICKY HEADER ==================== -->
     <header class="bg-[#1A2B7B] theme-bg text-white px-4 pt-3.5 pb-3 sticky top-0 z-30 shadow-md">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-lg">🚆</div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <h1 class="font-extrabold text-base tracking-wide leading-none">CYBERSELLER AGENT</h1>
-            </div>
-            <p class="text-[10px] font-bold text-amber-300 tracking-wider mt-0.5 uppercase">RAILWAY AGENT KHATA</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-lg shrink-0">🚆</div>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-base tracking-wide leading-none truncate">CYBERSELLER AGENT</h1>
+            <p class="text-[10px] font-bold text-amber-300 tracking-wider mt-0.5 uppercase truncate">RAILWAY AGENT KHATA</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="installBtnHeader" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-[11px] font-extrabold shadow">
             📲 Install
           </button>
-          <button onclick="openScannerModal('qr')" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold flex items-center gap-1">
-            <span>🌐</span> <span id="headerAgentBadge">Offline</span>
+          <button onclick="switchAgentAccount()" title="Switch Agent Account" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold flex items-center gap-1">
+            <span id="headerSyncDot">☁️</span> <span id="headerAgentBadge">Agent</span>
           </button>
-          <button onclick="refreshUI(true)" title="Sync & Refresh" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
+          <button onclick="syncNowWithGitHub(true)" title="Sync with GitHub Cloud" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
             🔄
           </button>
         </div>
@@ -375,18 +401,21 @@
       <section id="tab-more" class="hidden space-y-3">
         <!-- Agent Profile Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-indigo-50 text-[#1A2B7B] flex items-center justify-center font-extrabold text-lg">👤</div>
-              <div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-indigo-50 text-[#1A2B7B] flex items-center justify-center font-extrabold text-lg shrink-0">👤</div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <h3 id="profileName" class="font-extrabold text-sm text-slate-900">Agent</h3>
-                  <span class="px-2 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-extrabold">AGENT</span>
+                  <h3 id="profileName" class="font-extrabold text-sm text-slate-900 truncate">Agent</h3>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-extrabold shrink-0">AGENT</span>
                 </div>
                 <p id="profilePhone" class="text-xs text-slate-600 font-semibold mt-0.5">📞 +91</p>
               </div>
             </div>
-            <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">✏️ Edit Profile</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openEditProfileModal()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">✏️ Edit</button>
+              <button onclick="switchAgentAccount()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">⇄ Switch</button>
+            </div>
           </div>
           <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
             <span id="profileEmail">No email set</span>
@@ -440,6 +469,33 @@
           </div>
         </div>
 
+        <!-- GITHUB CLOUD MULTI-AGENT AUTO-SYNC -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-800">☁️ GitHub Cloud Multi-Agent Sync</h3>
+              <p class="text-[10px] text-slate-500">All agents on this link auto-save & sync to GitHub</p>
+            </div>
+            <span id="ghMoreBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Offline</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="moreGhOwner" placeholder="GitHub Username" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <input type="text" id="moreGhRepo" placeholder="Repo Name (e.g. Hisab)" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <input type="password" id="moreGhToken" placeholder="GitHub Personal Access Token" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="saveGitHubConfigFromMore()" class="py-2.5 px-3 rounded-xl bg-[#1A2B7B] theme-bg text-white text-xs font-extrabold shadow-sm">
+              ☁️ Save & Sync All
+            </button>
+            <button type="button" onclick="syncNowWithGitHub(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm">
+              🔄 Pull / Merge Cloud
+            </button>
+          </div>
+          <p id="ghMoreStatus" class="text-[10px] text-center text-slate-500 font-semibold">Each agent's Khata is stored separately & synced automatically</p>
+        </div>
+
         <!-- THEME SETTINGS -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
@@ -477,23 +533,23 @@
           </div>
         </div>
 
-        <!-- OFFLINE MOBILE & PC FOLDER AUTO-BACKUP -->
+        <!-- OFFLINE LOCAL BACKUP & RESTORE -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-800">💾 Auto Folder Backup (Mobile & PC)</h3>
-              <p class="text-[10px] text-slate-500">Every change auto-saves directly to your chosen folder/file</p>
+              <h3 class="text-xs font-extrabold text-slate-800">💾 Local File Backup & Restore</h3>
+              <p class="text-[10px] text-slate-500">Download or restore complete multi-agent database</p>
             </div>
-            <span id="autoSyncBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Ready</span>
+            <span id="autoSyncBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Active</span>
           </div>
 
-          <button onclick="linkFolderOrFileAutoSync()" id="pcSyncBtn" class="w-full py-2.5 px-3 rounded-xl bg-[#1A2B7B] theme-bg text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5">
-            📂 Select Folder / Backup File (Auto-Save)
+          <button onclick="linkFolderOrFileAutoSync()" id="pcSyncBtn" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1.5">
+            📂 Link Local Folder / File Auto-Save
           </button>
 
           <div class="grid grid-cols-2 gap-2">
             <button onclick="exportBackupJSON()" class="py-2 px-3 rounded-xl bg-[#059669] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
-              ⬇️ Manual Backup
+              ⬇️ Download Backup
             </button>
             <label class="py-2 px-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
               ⬆️ Restore Backup
@@ -503,26 +559,19 @@
 
           <p id="pcSyncStatus" class="text-[10px] text-center text-slate-500 font-semibold">Dual Local Storage (IndexedDB + LocalStorage) Active</p>
         </div>
-
-        <!-- FACTORY RESET -->
-        <div class="bg-white rounded-2xl border border-rose-200 p-3.5 shadow-sm">
-          <button onclick="factoryResetAll()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">
-            🗑️ Factory Reset All Data (Wipe & Restart Setup)
-          </button>
-        </div>
       </section>
     </main>
 
-    <!-- ==================== SCANNER & TICKET AUTO-FILL MODAL ==================== -->
+    <!-- ==================== SCANNER & TICKET AUTO-FILL / EDIT MODAL ==================== -->
     <div id="scannerModal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-2">
       <div class="w-full max-w-[430px] bg-white rounded-3xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto space-y-3">
         <!-- Modal Header -->
         <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-base shrink-0">🎟️</span>
-            <h3 class="font-extrabold text-sm text-slate-900 truncate">Scan QR / PDF</h3>
+            <h3 id="scannerModalTitle" class="font-extrabold text-sm text-slate-900 truncate">Scan QR / PDF</h3>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div id="scannerModalMediaBtns" class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="toggleCameraBox(true)" class="h-8 px-2.5 rounded-xl bg-[#059669] text-white text-[11px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap">
               <span>📷</span><span>Scan QR</span>
             </button>
@@ -532,9 +581,10 @@
             </label>
             <button type="button" onclick="closeScannerModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
           </div>
+          <button type="button" id="editTicketCloseBtn" onclick="closeScannerModal()" class="hidden w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm items-center justify-center">✕</button>
         </div>
 
-        <!-- CAMERA VIEWPORT (Collapsible) -->
+        <!-- CAMERA VIEWPORT (Only opens AFTER login when user taps Scan QR) -->
         <div id="cameraContainer" class="hidden space-y-2 bg-slate-900 rounded-2xl p-2.5 text-white">
           <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
             <video id="qrVideo" playsinline class="w-full h-full object-cover"></video>
@@ -564,8 +614,9 @@
           <div id="extractedPnrChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- AUTO-FILLED TICKET FORM -->
+        <!-- AUTO-FILLED / EDITABLE TICKET FORM -->
         <form id="ticketEntryForm" onsubmit="saveSingleTicketForm(event)" class="space-y-2.5">
+          <input type="hidden" id="editingTicketId" value="" />
           <div class="grid grid-cols-2 gap-2 items-end">
             <div>
               <div class="flex items-center justify-between h-4 mb-1">
@@ -658,7 +709,7 @@
 
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button type="button" onclick="clearTicketForm()" class="h-10 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Clear</button>
-            <button type="submit" class="col-span-2 h-10 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">
+            <button type="submit" id="saveTicketSubmitBtn" class="col-span-2 h-10 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">
               Save Ticket & Update Khata
             </button>
           </div>
@@ -882,19 +933,25 @@
   </div>
 
   <script>
-    // ==================== CONFIG & STATE ====================
+    // ==================== MULTI-AGENT CLOUD & OFFLINE DATABASE ENGINE ====================
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = '';
     }
 
-    const STORAGE_KEY = 'agent_hisab_khata_v4';
-    let appState = {
-      profile: null,
-      customers: [],
-      tickets: [],
-      ledger: [],
-      refunds: []
+    const DB_STORAGE_KEY = 'cyberseller_multi_agent_db_v1';
+    const ACTIVE_AGENT_KEY = 'cyberseller_active_agent_id_v1';
+    const GH_CFG_KEY = 'cyberseller_github_cloud_cfg_v1';
+    const LEGACY_KEY = 'agent_hisab_khata_v4';
+
+    // Multi-agent root database: every agent on this link gets an isolated workspace inside `agents[agentKey]`
+    let rootDB = {
+      version: 2,
+      updatedAt: new Date().toISOString(),
+      agents: {} // { [agentId]: { profile, customers, tickets, ledger, refunds, theme, updatedAt } }
     };
+
+    let currentAgentId = null;
+    let appState = createEmptyAgentWorkspace();
 
     let activeTab = 'home';
     let activeCustomerId = null;
@@ -908,13 +965,31 @@
     let pcFileHandle = null;
     let pcDirHandle = null;
     let deferredPrompt = null;
+    let ghPushDebounceTimer = null;
 
-    // ==================== INDEXEDDB + LOCALSTORAGE DUAL PERSISTENCE ====================
+    function createEmptyAgentWorkspace(profile = null) {
+      return {
+        profile: profile || { name: '', phone: '', email: '', defaultFeePerPax: 0, upiId: '', customQrDataUrl: '' },
+        customers: [],
+        tickets: [],
+        ledger: [],
+        refunds: [],
+        theme: 'navy',
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function normalizeAgentId(phone) {
+      const digits = (phone || '').replace(/\D/g, '').slice(-10);
+      return digits ? `agent_${digits}` : `agent_${Date.now()}`;
+    }
+
+    // ==================== INDEXEDDB + LOCALSTORAGE PERSISTENCE ====================
     function openIDB() {
       return new Promise((resolve) => {
         if (!window.indexedDB) return resolve(null);
         try {
-          const req = indexedDB.open('AgentHisabOfflineDB', 1);
+          const req = indexedDB.open('CybersellerMultiAgentDB', 1);
           req.onupgradeneeded = () => req.result.createObjectStore('store');
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => resolve(null);
@@ -924,40 +999,16 @@
       });
     }
 
-    async function saveToIDB(dataStr) {
+    async function saveToIDB(key, val) {
       try {
         const db = await openIDB();
         if (!db) return;
         const tx = db.transaction('store', 'readwrite');
-        tx.objectStore('store').put(dataStr, STORAGE_KEY);
+        tx.objectStore('store').put(val, key);
       } catch (e) {}
     }
 
-    async function loadFromIDB() {
-      try {
-        const db = await openIDB();
-        if (!db) return null;
-        return new Promise((resolve) => {
-          const tx = db.transaction('store', 'readonly');
-          const req = tx.objectStore('store').get(STORAGE_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        });
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function persistHandleToIDB(key, handle) {
-      try {
-        const db = await openIDB();
-        if (!db) return;
-        const tx = db.transaction('store', 'readwrite');
-        tx.objectStore('store').put(handle, key);
-      } catch (e) {}
-    }
-
-    async function loadHandleFromIDB(key) {
+    async function loadFromIDB(key) {
       try {
         const db = await openIDB();
         if (!db) return null;
@@ -972,23 +1023,262 @@
       }
     }
 
+    // ==================== GITHUB CLOUD MULTI-AGENT AUTO-SYNC ====================
+    function getGitHubCfg() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(GH_CFG_KEY) || 'null');
+        if (cfg && cfg.owner && cfg.repo && cfg.token) return cfg;
+      } catch (e) {}
+      // Auto-detect owner & repo if hosted on *.github.io/<repo>/
+      const host = window.location.hostname || '';
+      if (host.endsWith('.github.io')) {
+        const owner = host.split('.')[0];
+        const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
+        const repo = pathParts[0] || 'Hisab';
+        return { owner, repo, token: '' };
+      }
+      return null;
+    }
+
+    function populateGitHubInputsUI() {
+      const cfg = getGitHubCfg();
+      if (!cfg) return;
+      ['loginGhOwner', 'moreGhOwner'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = cfg.owner || '';
+      });
+      ['loginGhRepo', 'moreGhRepo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = cfg.repo || '';
+      });
+      ['loginGhToken', 'moreGhToken'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && cfg.token) el.value = cfg.token;
+      });
+      if (cfg.token) {
+        const dot = document.getElementById('ghConnectedDot');
+        if (dot) { dot.textContent = 'Connected'; dot.className = 'text-[10px] font-bold text-emerald-600'; }
+        const badge = document.getElementById('ghMoreBadge');
+        if (badge) { badge.textContent = 'Linked'; badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold'; }
+      }
+    }
+
+    function mergeById(localArr = [], cloudArr = []) {
+      const map = new Map();
+      cloudArr.forEach(item => { if (item && item.id) map.set(item.id, item); });
+      localArr.forEach(item => {
+        if (!item || !item.id) return;
+        const existing = map.get(item.id);
+        if (!existing) {
+          map.set(item.id, item);
+        } else {
+          const tLocal = new Date(item.updatedAt || item.createdAt || 0).getTime();
+          const tCloud = new Date(existing.updatedAt || existing.createdAt || 0).getTime();
+          map.set(item.id, tLocal >= tCloud ? item : existing);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeAgentWorkspaces(localWs, cloudWs) {
+      if (!cloudWs) return localWs;
+      if (!localWs) return cloudWs;
+      const tLocal = new Date(localWs.updatedAt || 0).getTime();
+      const tCloud = new Date(cloudWs.updatedAt || 0).getTime();
+      return {
+        profile: (tLocal >= tCloud && localWs.profile?.name) ? localWs.profile : (cloudWs.profile || localWs.profile),
+        customers: mergeById(localWs.customers, cloudWs.customers),
+        tickets: mergeById(localWs.tickets, cloudWs.tickets),
+        ledger: mergeById(localWs.ledger, cloudWs.ledger),
+        refunds: mergeById(localWs.refunds, cloudWs.refunds),
+        theme: tLocal >= tCloud ? (localWs.theme || cloudWs.theme) : (cloudWs.theme || localWs.theme),
+        updatedAt: new Date(Math.max(tLocal, tCloud, Date.now())).toISOString()
+      };
+    }
+
+    async function pullAllAgentsFromGitHub(silent = true) {
+      const cfg = getGitHubCfg();
+      if (!cfg || !cfg.owner || !cfg.repo) return false;
+      const filePath = 'Cyberseller_AllAgents_Database.json';
+      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${filePath}`;
+      const rawUrl = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/${filePath}?t=${Date.now()}`;
+
+      try {
+        let cloudData = null;
+        if (cfg.token) {
+          const res = await fetch(apiUrl, {
+            headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            const decoded = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ''))));
+            cloudData = JSON.parse(decoded);
+          }
+        } else {
+          // Fallback public raw fetch if repo is public
+          const res = await fetch(rawUrl);
+          if (res.ok) cloudData = await res.json();
+        }
+
+        if (cloudData && cloudData.agents) {
+          Object.keys(cloudData.agents).forEach(agId => {
+            rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudData.agents[agId]);
+          });
+          if (currentAgentId && rootDB.agents[currentAgentId]) {
+            appState = rootDB.agents[currentAgentId];
+          }
+          await saveRootDBLocally();
+          renderSavedAgentsOnLogin();
+          if (!silent) showToast(`Synced ${Object.keys(rootDB.agents).length} agent account(s) from GitHub!`);
+          return true;
+        }
+      } catch (err) {
+        console.warn('GitHub pull skipped/failed:', err);
+      }
+      return false;
+    }
+
+    async function pushAllAgentsToGitHub(silent = true) {
+      const cfg = getGitHubCfg();
+      if (!cfg || !cfg.owner || !cfg.repo || !cfg.token) return false;
+
+      const filePath = 'Cyberseller_AllAgents_Database.json';
+      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${filePath}`;
+      const headers = {
+        'Authorization': `Bearer ${cfg.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      const moreStatus = document.getElementById('ghMoreStatus');
+      const headerDot = document.getElementById('headerSyncDot');
+      if (headerDot) headerDot.textContent = '⏳';
+
+      try {
+        let sha = null;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+          // Merge latest cloud agents before pushing so two agents never overwrite each other
+          try {
+            const decoded = decodeURIComponent(escape(atob(existing.content.replace(/\n/g, ''))));
+            const cloudObj = JSON.parse(decoded);
+            if (cloudObj && cloudObj.agents) {
+              Object.keys(cloudObj.agents).forEach(agId => {
+                rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudObj.agents[agId]);
+              });
+              if (currentAgentId && rootDB.agents[currentAgentId]) {
+                appState = rootDB.agents[currentAgentId];
+              }
+            }
+          } catch (e) {}
+        }
+
+        rootDB.updatedAt = new Date().toISOString();
+        const jsonStr = JSON.stringify(rootDB, null, 2);
+        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Auto-Sync Multi-Agent Khata (${Object.keys(rootDB.agents).length} agents) - ${new Date().toISOString()}`,
+            content: contentB64,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) throw new Error('GitHub PUT failed');
+
+        await saveRootDBLocally();
+        const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (headerDot) headerDot.textContent = '☁️';
+        if (moreStatus) {
+          moreStatus.textContent = `✅ Auto-Synced all ${Object.keys(rootDB.agents).length} agent(s) to GitHub at ${t}`;
+          moreStatus.className = 'text-[10px] text-center text-emerald-600 font-bold';
+        }
+        const badge = document.getElementById('ghMoreBadge');
+        if (badge) { badge.textContent = 'Synced'; badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold'; }
+        if (!silent) showToast('All agent data synced to GitHub Server!');
+        return true;
+      } catch (err) {
+        if (headerDot) headerDot.textContent = '⚠️';
+        if (moreStatus) {
+          moreStatus.textContent = '⚠️ GitHub sync failed. Verify Repo & Token permissions.';
+          moreStatus.className = 'text-[10px] text-center text-rose-600 font-bold';
+        }
+        if (!silent) showToast('GitHub sync failed. Check Username, Repo & Token.');
+        return false;
+      }
+    }
+
+    async function syncNowWithGitHub(notify = false) {
+      const cfg = getGitHubCfg();
+      if (!cfg || !cfg.token) {
+        refreshUI(notify);
+        if (notify) showToast('Local data refreshed! Connect GitHub Token in More tab for cloud sync.');
+        return;
+      }
+      if (notify) showToast('Syncing with GitHub Cloud...');
+      await pullAllAgentsFromGitHub(true);
+      await pushAllAgentsToGitHub(!notify);
+      refreshUI(false);
+    }
+
+    async function saveGitHubConfigFromLogin() {
+      const owner = document.getElementById('loginGhOwner').value.trim();
+      const repo = document.getElementById('loginGhRepo').value.trim();
+      const token = document.getElementById('loginGhToken').value.trim();
+      if (!owner || !repo || !token) return showToast('Enter GitHub Username, Repo Name & Token!');
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, token }));
+      populateGitHubInputsUI();
+      showToast('Connecting to GitHub Server...');
+      const ok = await pullAllAgentsFromGitHub(false);
+      if (!ok) await pushAllAgentsToGitHub(false);
+    }
+
+    async function saveGitHubConfigFromMore() {
+      const owner = document.getElementById('moreGhOwner').value.trim();
+      const repo = document.getElementById('moreGhRepo').value.trim();
+      const token = document.getElementById('moreGhToken').value.trim();
+      if (!owner || !repo || !token) return showToast('Enter GitHub Username, Repo Name & Token!');
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, token }));
+      populateGitHubInputsUI();
+      await syncNowWithGitHub(true);
+    }
+
+    // ==================== SAVE ROOT DB LOCALLY + TRIGGER CLOUD SYNC ====================
+    async function saveRootDBLocally() {
+      if (currentAgentId && appState) {
+        appState.updatedAt = new Date().toISOString();
+        rootDB.agents[currentAgentId] = appState;
+      }
+      const json = JSON.stringify(rootDB, null, 2);
+      try { localStorage.setItem(DB_STORAGE_KEY, json); } catch (e) {}
+      await saveToIDB(DB_STORAGE_KEY, json);
+      await writeAutoBackupToTarget(json);
+    }
+
+    async function persistState() {
+      await saveRootDBLocally();
+      clearTimeout(ghPushDebounceTimer);
+      ghPushDebounceTimer = setTimeout(() => {
+        pushAllAgentsToGitHub(true);
+      }, 1200);
+    }
+
     async function writeAutoBackupToTarget(jsonStr) {
       const statusEl = document.getElementById('pcSyncStatus');
-      const badgeEl = document.getElementById('autoSyncBadge');
       try {
         if (pcDirHandle) {
           const perm = await pcDirHandle.queryPermission({ mode: 'readwrite' });
           if (perm === 'granted') {
-            const fileHandle = await pcDirHandle.getFileHandle('CybersellerAgent_AutoBackup.json', { create: true });
+            const fileHandle = await pcDirHandle.getFileHandle('Cyberseller_AllAgents_Database.json', { create: true });
             const writable = await fileHandle.createWritable();
             await writable.write(jsonStr);
             await writable.close();
-            if (statusEl) {
-              const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-              statusEl.textContent = `✅ Folder Auto-Synced (${pcDirHandle.name}/CybersellerAgent_AutoBackup.json) at ${t}`;
-              statusEl.className = 'text-[10px] text-center text-emerald-600 font-bold';
-            }
-            if (badgeEl) badgeEl.textContent = 'Synced';
+            if (statusEl) statusEl.textContent = `✅ Folder Auto-Synced (${pcDirHandle.name})`;
             return true;
           }
         }
@@ -998,88 +1288,165 @@
             const writable = await pcFileHandle.createWritable();
             await writable.write(jsonStr);
             await writable.close();
-            if (statusEl) {
-              const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-              statusEl.textContent = `✅ File Auto-Synced (${pcFileHandle.name}) at ${t}`;
-              statusEl.className = 'text-[10px] text-center text-emerald-600 font-bold';
-            }
-            if (badgeEl) badgeEl.textContent = 'Synced';
+            if (statusEl) statusEl.textContent = `✅ File Auto-Synced (${pcFileHandle.name})`;
             return true;
           }
         }
-      } catch (err) {
-        console.warn('Auto-backup write error:', err);
-      }
+      } catch (err) {}
       return false;
     }
 
-    async function persistState() {
-      const json = JSON.stringify(appState, null, 2);
-      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
-      await saveToIDB(json);
-      await writeAutoBackupToTarget(json);
-    }
-
+    // ==================== APP BOOT & MULTI-AGENT LOGIN ====================
     async function initApp() {
       let raw = null;
-      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-      if (!raw) raw = await loadFromIDB();
+      try { raw = localStorage.getItem(DB_STORAGE_KEY); } catch (e) {}
+      if (!raw) raw = await loadFromIDB(DB_STORAGE_KEY);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
-          appState = { ...appState, ...parsed };
+          if (parsed && parsed.agents) rootDB = parsed;
         } catch (e) {}
       }
 
-      if (appState.theme) {
-        await applyAppTheme(appState.theme, true);
-      }
-      const savedDir = await loadHandleFromIDB('cyberseller_dir_handle');
-      if (savedDir) {
-        pcDirHandle = savedDir;
-        const statusEl = document.getElementById('pcSyncStatus');
-        if (statusEl) statusEl.textContent = `📂 Linked Folder: ${savedDir.name} (Auto-saves on every change)`;
-      } else {
-        const savedFile = await loadHandleFromIDB('cyberseller_file_handle');
-        if (savedFile) {
-          pcFileHandle = savedFile;
-          const statusEl = document.getElementById('pcSyncStatus');
-          if (statusEl) statusEl.textContent = `📄 Linked File: ${savedFile.name} (Auto-saves on every change)`;
+      // Migrate single-agent v4 storage seamlessly if present
+      try {
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw);
+          if (leg && leg.profile && leg.profile.name) {
+            const agId = normalizeAgentId(leg.profile.phone);
+            if (!rootDB.agents[agId]) {
+              rootDB.agents[agId] = { ...createEmptyAgentWorkspace(leg.profile), ...leg };
+              await saveRootDBLocally();
+            }
+          }
         }
-      }
+      } catch (e) {}
 
-      if (!appState.profile || !appState.profile.name) {
-        document.getElementById('setupScreen').classList.remove('hidden');
+      populateGitHubInputsUI();
+      await pullAllAgentsFromGitHub(true);
+
+      const savedActiveId = localStorage.getItem(ACTIVE_AGENT_KEY);
+      if (savedActiveId && rootDB.agents[savedActiveId] && rootDB.agents[savedActiveId].profile?.name) {
+        await activateAgentSession(savedActiveId, false);
       } else {
-        document.getElementById('setupScreen').classList.add('hidden');
-        refreshUI(false);
+        showAgentLoginScreen();
       }
 
       updateISTClock();
       setInterval(updateISTClock, 1000);
       registerOfflinePWA();
-      requestInitialCameraPermission();
-      if (!window.jsQR || !window.pdfjsLib) {
-        setTimeout(() => showToast('Offline mode: QR/PDF scanner libraries unavailable without cache, manual entry works normally.'), 800);
+    }
+
+    function showAgentLoginScreen() {
+      stopCameraStream();
+      renderSavedAgentsOnLogin();
+      document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    function switchAgentAccount() {
+      localStorage.removeItem(ACTIVE_AGENT_KEY);
+      currentAgentId = null;
+      showAgentLoginScreen();
+    }
+
+    function renderSavedAgentsOnLogin() {
+      const box = document.getElementById('savedAgentsBox');
+      const listEl = document.getElementById('savedAgentsList');
+      const agentKeys = Object.keys(rootDB.agents).filter(k => rootDB.agents[k]?.profile?.name);
+      if (!agentKeys.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      listEl.innerHTML = agentKeys.map(agId => {
+        const ws = rootDB.agents[agId];
+        const p = ws.profile;
+        const tCount = (ws.tickets || []).length;
+        const cCount = (ws.customers || []).length;
+        return `
+          <div onclick="activateAgentSession('${agId}', true)" class="cursor-pointer bg-white hover:bg-indigo-100/60 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between transition">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">${p.name}</p>
+              <p class="text-[10px] font-semibold text-slate-500">📞 +91 ${p.phone} • ${cCount} Customers • ${tCount} Tickets</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#1A2B7B] text-white text-[10px] font-extrabold">Open →</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onLoginPhoneInput() {
+      const phone = document.getElementById('setupPhone').value.trim();
+      const agId = normalizeAgentId(phone);
+      const existing = rootDB.agents[agId];
+      const nameInput = document.getElementById('setupName');
+      const btn = document.getElementById('loginSubmitBtn');
+      if (existing && existing.profile?.name) {
+        nameInput.value = existing.profile.name;
+        btn.textContent = `Login as ${existing.profile.name} →`;
+      } else {
+        btn.textContent = 'Login / Create Agent Khata';
       }
     }
 
-    async function requestInitialCameraPermission() {
-      if (!window.isSecureContext) {
-        return;
+    document.getElementById('setupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('setupPhone').value.trim();
+      const name = document.getElementById('setupName').value.trim();
+      if (!phone || !name) return;
+
+      const agId = normalizeAgentId(phone);
+      if (!rootDB.agents[agId]) {
+        rootDB.agents[agId] = createEmptyAgentWorkspace({
+          name,
+          phone,
+          email: '',
+          defaultFeePerPax: 0,
+          upiId: '',
+          customQrDataUrl: ''
+        });
+      } else {
+        rootDB.agents[agId].profile.name = name;
+        rootDB.agents[agId].profile.phone = phone;
       }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+      await activateAgentSession(agId, true);
+    });
+
+    async function activateAgentSession(agId, shouldSync = true) {
+      currentAgentId = agId;
+      appState = rootDB.agents[agId];
+      localStorage.setItem(ACTIVE_AGENT_KEY, agId);
+
+      if (appState.theme) {
+        await applyAppTheme(appState.theme, true);
+      }
+      document.getElementById('setupScreen').classList.add('hidden');
+      refreshUI(false);
+
+      if (shouldSync) {
+        await persistState();
+        showToast(`Logged in as ${appState.profile.name}!`);
+      }
+
+      // Request camera permission ONLY AFTER agent has logged in
+      requestPostLoginCameraPermission();
+    }
+
+    async function requestPostLoginCameraPermission() {
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       try {
-        const tempStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        tempStream.getTracks().forEach(track => track.stop());
-      } catch (err) {}
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        s.getTracks().forEach(t => t.stop());
+      } catch (e) {}
     }
 
     // ==================== PWA INSTALLABLE SETUP ====================
     function registerOfflinePWA() {
       try {
         const manifest = {
-          name: "CYBERSELLER AGENT - Railway Agent Khata",
+          name: "CYBERSELLER AGENT - Multi-Agent Railway Khata",
           short_name: "Cyberseller Agent",
           start_url: ".",
           display: "standalone",
@@ -1116,20 +1483,8 @@
       document.getElementById('installBtnHeader').classList.add('hidden');
     }
 
-    // ==================== FIRST-TIME SETUP & PROFILE ====================
+    // ==================== AGENT PROFILE SETTINGS ====================
     let tempProfileQrDataUrl = '';
-
-    document.getElementById('setupForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('setupName').value.trim();
-      const phone = document.getElementById('setupPhone').value.trim();
-      if (!name || !phone) return;
-      appState.profile = { name, phone, email: '', defaultFeePerPax: 0, upiId: '', customQrDataUrl: '' };
-      await persistState();
-      document.getElementById('setupScreen').classList.add('hidden');
-      refreshUI(false);
-      showToast(`Welcome, ${name}! Your khata is ready.`);
-    });
 
     function updateEditQrPreviewUI() {
       const statusEl = document.getElementById('editQrStatusText');
@@ -1208,7 +1563,7 @@
       await persistState();
       closeEditProfileModal();
       refreshUI(false);
-      showToast('Agent profile updated!');
+      showToast('Agent profile updated & synced!');
     }
 
     // ==================== NAVIGATION & HELPERS ====================
@@ -1319,7 +1674,7 @@
         document.getElementById('headerAgentBadge').textContent = appState.profile.name.split(' ')[0];
         document.getElementById('profileName').textContent = appState.profile.name;
         document.getElementById('profilePhone').textContent = '📞 +91 ' + appState.profile.phone;
-        document.getElementById('profileEmail').textContent = appState.profile.email || 'Offline Local Account';
+        document.getElementById('profileEmail').textContent = appState.profile.email || 'Cloud & Offline Agent';
         document.getElementById('profileFeeBadge').textContent = `Default Fee/Pax: ₹ ${formatShortMoney(appState.profile.defaultFeePerPax || 0)}`;
         document.getElementById('profileUpiBadge').textContent = appState.profile.upiId ? `UPI: ${appState.profile.upiId}` : 'UPI: Not set';
       }
@@ -1378,9 +1733,12 @@
         const cust = appState.customers.find(c => c.id === t.customerId);
         const due = Math.max(0, +(Number(t.totalPayable) - Number(t.paidAmount || 0)).toFixed(2));
         return `
-          <div onclick="switchTab('tickets')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs flex items-center justify-between">
+          <div onclick="openEditTicketModal('${t.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs flex items-center justify-between hover:border-indigo-300 transition">
             <div class="min-w-0 pr-2">
-              <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-[#1A2B7B] text-[11px] font-extrabold">PNR: ${t.pnr}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-[#1A2B7B] text-[11px] font-extrabold">PNR: ${t.pnr}</span>
+                <span class="text-[10px] font-bold text-indigo-600">✏️ Edit</span>
+              </div>
               <p class="text-xs font-extrabold text-slate-800 truncate mt-1">${t.trainNo || ''} ${t.trainName || ''} • ${t.from || ''} → ${t.to || ''}</p>
               <p class="text-[11px] text-slate-500 font-semibold mt-0.5">${cust ? cust.name : 'Customer'}</p>
             </div>
@@ -1527,6 +1885,7 @@
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
               <span class="text-slate-400 font-semibold">${entry.ticketId ? 'Railway Ticket Entry' : (isDebit ? 'Udhar / Debit Entry' : 'Jama / Payment Entry')}</span>
               <div class="flex items-center gap-1.5">
+                ${entry.ticketId ? `<button onclick="openEditTicketModal('${entry.ticketId}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">✏️ Edit Ticket</button>` : ''}
                 ${isDebit ? `<button onclick="quickSettleEntry('${entry.id}', ${entry.amount})" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">↓ Jama</button>` : ''}
                 <button onclick="deleteLedgerEntry('${entry.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">🗑️ Delete</button>
               </div>
@@ -1595,12 +1954,15 @@
         const paxNames = (t.passengers || []).map(p => p.name).filter(Boolean).join(', ');
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5">
                 <span class="font-extrabold text-xs text-[#1A2B7B]">🚆 PNR: ${t.pnr}</span>
                 <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">CNF</span>
               </div>
-              <button onclick="deleteTicket('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">🗑️ Delete</button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openEditTicketModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">✏️ Edit</button>
+                <button onclick="deleteTicket('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">🗑️ Delete</button>
+              </div>
             </div>
             <div class="flex items-center justify-between text-[11px]">
               <span class="font-extrabold text-slate-800">${t.trainNo || ''} ${t.trainName || ''}</span>
@@ -1707,11 +2069,11 @@
 
       if (id) {
         const c = appState.customers.find(x => x.id === id);
-        if (c) { c.name = name; c.phone = phone; }
+        if (c) { c.name = name; c.phone = phone; c.updatedAt = new Date().toISOString(); }
         showToast('Customer details updated!');
       } else {
         const newId = String(Date.now()).slice(-9);
-        appState.customers.unshift({ id: newId, name, phone, createdAt: new Date().toISOString() });
+        appState.customers.unshift({ id: newId, name, phone, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
         populateCustomerDropdowns(newId);
         showToast(`${name} added to Khata!`);
       }
@@ -1737,7 +2099,7 @@
       const phone = document.getElementById('quickCustPhone').value.trim();
       if (!name || !phone) return;
       const newId = String(Date.now()).slice(-9);
-      appState.customers.unshift({ id: newId, name, phone, createdAt: new Date().toISOString() });
+      appState.customers.unshift({ id: newId, name, phone, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
       await persistState();
       populateCustomerDropdowns(newId);
       closeQuickCustModal();
@@ -1806,7 +2168,8 @@
         amount: +amount.toFixed(2),
         mode,
         note: note || (type === 'credit' ? 'Credit entry (customer jama)' : 'Debit entry'),
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       });
       await persistState();
       closeTxModal();
@@ -1823,7 +2186,8 @@
         amount: +Number(amount).toFixed(2),
         mode: 'UPI',
         note: 'Credit entry (customer jama)',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       });
       await persistState();
       refreshUI(false);
@@ -1851,13 +2215,11 @@
     function parseIRCTCRawText(rawText) {
       const text = (rawText || '').replace(/\r/g, '\n');
 
-      // Normalize common IRCTC QR delimiters so comma/pipe/semicolon separated QR strings parse cleanly
       const normalizedForKv = text
         .replace(/\|/g, '\n')
         .replace(/;/g, '\n')
         .replace(/,(?=\s*(?:PNR|Train|DOJ|Date|From|To|Class|Quota|Passenger|Age|Gender|Status|Ticket\s*Fare|IRCTC|Total|Boarding|Booking))/gi, '\n');
 
-      // 1. PNR (strictly 10 digits, ignoring 15-digit TXN ID)
       let pnr = '';
       const pnrMatch = normalizedForKv.match(/PNR\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{10})\b/i);
       if (pnrMatch) {
@@ -1870,7 +2232,6 @@
         }
       }
 
-      // 2. Train No & Name
       let trainNo = '';
       let trainName = '';
       const tNoMatch = normalizedForKv.match(/Train\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{4,5})\b/i);
@@ -1886,14 +2247,12 @@
         }
       }
 
-      // 3. Date of Journey -> YYYY-MM-DD
       let journeyDate = '';
       const dojMatch = normalizedForKv.match(/(?:DOJ|Date\s*Of\s*Journey|Journey\s*Date|Start\s*Date\*?|Departure\*?)\s*[:\-]?\s*(\d{1,2}-[A-Za-z]{3}-\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/i);
       if (dojMatch) {
         journeyDate = normalizeDateToISO(dojMatch[1]);
       }
 
-      // 4. Precision From & To Station Codes (QR & ERS PDF)
       let from = '';
       let to = '';
       const blacklist = new Set([
@@ -1942,7 +2301,6 @@
         if (!to && dest) to = dest.code;
       }
 
-      // 5. Class (Strictly matching valid Indian Railways travel classes like 1A, 2A, 3A, 3E, SL, CC, EC, 2S)
       let cls = '';
       const validClasses = ['1A', '2A', '3A', '3E', 'SL', 'CC', 'EC', '2S', 'EA', 'FC', 'VS'];
       const qrClsMatch = normalizedForKv.match(/\bClass\s*[:\-]\s*([^\n,]+)/i);
@@ -1961,7 +2319,6 @@
         if (ersClassMatch) cls = ersClassMatch[1].toUpperCase();
       }
 
-      // 6. Passengers (QR format + ERS Table format)
       const passengers = [];
       const qrPaxRegex = /Passenger\s*Name\s*[:\-]\s*([^,\n]+)(?:[\s\S]{0,140}?Status\s*[:\-]\s*([^,\n]+))?/gi;
       let pm;
@@ -1979,7 +2336,6 @@
         }
       }
 
-      // 7. Fare Calculation
       let baseFare = 0;
       const qrTicketFare = normalizedForKv.match(/(?:Ticket\s*Fare|Fare)\s*[:\-]?\s*(?:Rs\.?|₹)?\s*([\d,]+\.?\d*)/i);
       const qrCFee = normalizedForKv.match(/(?:IRCTC\s*C\s*Fee|Convenience\s*Fee)\s*[:\-]?\s*(?:Rs\.?|₹)?\s*([\d,]+\.?\d*)/i);
@@ -2218,8 +2574,31 @@
       });
     }
 
-    // ==================== LIVE CAMERA QR SCANNER ====================
+    // ==================== LIVE CAMERA QR SCANNER & TICKET EDIT MODAL ====================
+    function setTicketModalMode(isEdit) {
+      const titleEl = document.getElementById('scannerModalTitle');
+      const mediaBtns = document.getElementById('scannerModalMediaBtns');
+      const editCloseBtn = document.getElementById('editTicketCloseBtn');
+      const submitBtn = document.getElementById('saveTicketSubmitBtn');
+      if (isEdit) {
+        titleEl.textContent = '✏️ Edit Ticket & Khata';
+        mediaBtns.classList.add('hidden');
+        editCloseBtn.classList.remove('hidden');
+        editCloseBtn.classList.add('flex');
+        submitBtn.textContent = 'Update Ticket & Khata';
+        document.getElementById('extractedPnrsBox').classList.add('hidden');
+      } else {
+        titleEl.textContent = 'Scan QR / PDF';
+        mediaBtns.classList.remove('hidden');
+        editCloseBtn.classList.add('hidden');
+        editCloseBtn.classList.remove('flex');
+        submitBtn.textContent = 'Save Ticket & Update Khata';
+      }
+    }
+
     function openScannerModal(mode, preselectCustomerId) {
+      document.getElementById('editingTicketId').value = '';
+      setTicketModalMode(false);
       populateCustomerDropdowns(preselectCustomerId || activeCustomerId || appState.customers[0]?.id);
       const feeInput = document.getElementById('tfFeePerPax');
       if (feeInput && (!feeInput.value || Number(feeInput.value) === 0)) {
@@ -2235,8 +2614,42 @@
       }
     }
 
+    function openEditTicketModal(ticketId) {
+      const t = appState.tickets.find(x => x.id === ticketId);
+      if (!t) return showToast('Ticket not found!');
+
+      stopCameraStream();
+      document.getElementById('cameraContainer').classList.add('hidden');
+      setTicketModalMode(true);
+      populateCustomerDropdowns(t.customerId);
+
+      document.getElementById('editingTicketId').value = t.id;
+      document.getElementById('tfCustomer').value = t.customerId;
+      document.getElementById('tfPnr').value = t.pnr || '';
+      document.getElementById('tfTrainNo').value = t.trainNo || '';
+      document.getElementById('tfTrainName').value = t.trainName || '';
+      document.getElementById('tfJourneyDate').value = t.journeyDate || '';
+      document.getElementById('tfFrom').value = t.from || '';
+      document.getElementById('tfTo').value = t.to || '';
+      document.getElementById('tfClass').value = t.cls || '';
+      document.getElementById('tfFare').value = t.baseFare || 0;
+      document.getElementById('tfPaxCount').value = t.paxCount || 1;
+      document.getElementById('tfFeePerPax').value = t.feePerPax !== undefined ? t.feePerPax : 0;
+      document.getElementById('tfPaidNow').value = t.paidAmount || 0;
+      document.getElementById('rawScannedPreview').textContent = t.rawText || 'Edited ticket record.';
+
+      currentFormPassengers = t.passengers && t.passengers.length
+        ? JSON.parse(JSON.stringify(t.passengers))
+        : [];
+      updatePassengerSummaryPreview();
+      recalcTicketFormTotals();
+
+      document.getElementById('scannerModal').classList.remove('hidden');
+    }
+
     function closeScannerModal() {
       stopCameraStream();
+      document.getElementById('editingTicketId').value = '';
       document.getElementById('scannerModal').classList.add('hidden');
     }
 
@@ -2252,7 +2665,7 @@
       statusEl.textContent = 'Starting camera...';
 
       if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = 'Chrome blocks live camera on local/content files. Tap "Snap QR Camera" to take photo or pick QR image/PDF.';
+        statusEl.textContent = 'Live camera requires HTTPS link. Tap "Snap QR Camera" or "Upload PDF" below.';
         return;
       }
 
@@ -2390,7 +2803,9 @@
     }
 
     function clearTicketForm() {
+      const wasEditing = document.getElementById('editingTicketId').value;
       document.getElementById('ticketEntryForm').reset();
+      document.getElementById('editingTicketId').value = wasEditing;
       document.getElementById('tfFeePerPax').value = appState.profile?.defaultFeePerPax || 0;
       currentFormPassengers = [];
       document.getElementById('rawScannedPreview').textContent = 'No raw scan data yet.';
@@ -2429,7 +2844,7 @@
       closePaxEditorModal();
     }
 
-    // ==================== SAVE TICKET TO KHATA ====================
+    // ==================== SAVE & EDIT TICKET IN KHATA ====================
     async function saveSingleTicketForm(e) {
       e.preventDefault();
       const customerId = document.getElementById('tfCustomer').value;
@@ -2437,12 +2852,17 @@
         showToast('Please select or add a customer using "+ New" first!');
         return;
       }
+      const editingId = document.getElementById('editingTicketId').value;
       const pnr = document.getElementById('tfPnr').value.trim();
-      const dupTicket = appState.tickets.find(t => (t.pnr || '').trim() === pnr);
-      if (dupTicket) {
-        const proceed = await customConfirm(`PNR ${pnr} is already saved in your ticket list. Do you still want to save it again?`, 'Duplicate PNR Warning', 'Save Anyway');
-        if (!proceed) return;
+
+      if (!editingId) {
+        const dupTicket = appState.tickets.find(t => (t.pnr || '').trim() === pnr);
+        if (dupTicket) {
+          const proceed = await customConfirm(`PNR ${pnr} is already saved in your ticket list. Do you still want to save it again?`, 'Duplicate PNR Warning', 'Save Anyway');
+          if (!proceed) return;
+        }
       }
+
       const trainNo = document.getElementById('tfTrainNo').value.trim();
       const trainName = document.getElementById('tfTrainName').value.trim();
       const journeyDate = document.getElementById('tfJourneyDate').value;
@@ -2453,6 +2873,19 @@
       const paxCount = Math.max(1, parseInt(document.getElementById('tfPaxCount').value) || 1);
       const feePerPax = parseFloat(document.getElementById('tfFeePerPax').value) || 0;
       const paidAmount = parseFloat(document.getElementById('tfPaidNow').value) || 0;
+
+      if (editingId) {
+        await updateExistingTicketRecord(editingId, {
+          customerId, pnr, trainNo, trainName, journeyDate, from, to, cls,
+          passengers: [...currentFormPassengers],
+          paxCount, baseFare, feePerPax, paidAmount
+        });
+        clearTicketForm();
+        closeScannerModal();
+        refreshUI(false);
+        showToast(`PNR ${pnr} updated & synced to Khata!`);
+        return;
+      }
 
       await commitTicketRecord({
         customerId, pnr, trainNo, trainName, journeyDate, from, to, cls,
@@ -2465,6 +2898,60 @@
       closeScannerModal();
       refreshUI(false);
       showToast(`PNR ${pnr} saved and updated in Khata!`);
+    }
+
+    async function updateExistingTicketRecord(ticketId, data) {
+      const idx = appState.tickets.findIndex(t => t.id === ticketId);
+      if (idx === -1) return;
+
+      const oldTicket = appState.tickets[idx];
+      const extraTotal = +(data.paxCount * data.feePerPax).toFixed(2);
+      const totalPayable = +(data.baseFare + extraTotal).toFixed(2);
+      const nowISO = new Date().toISOString();
+
+      appState.tickets[idx] = {
+        ...oldTicket,
+        ...data,
+        extraTotal,
+        totalPayable,
+        updatedAt: nowISO
+      };
+
+      // Update linked debit entry in ledger
+      const debitEntry = appState.ledger.find(l => l.ticketId === ticketId && l.type === 'debit');
+      if (debitEntry) {
+        debitEntry.customerId = data.customerId;
+        debitEntry.amount = totalPayable;
+        debitEntry.note = `Ticket PNR: ${data.pnr} (${data.trainName || data.trainNo || 'IRCTC'})`;
+        debitEntry.updatedAt = nowISO;
+      }
+
+      // Update or add/remove linked initial credit entry in ledger
+      const creditIdx = appState.ledger.findIndex(l => l.ticketId === ticketId && l.type === 'credit');
+      if (data.paidAmount > 0) {
+        if (creditIdx >= 0) {
+          appState.ledger[creditIdx].customerId = data.customerId;
+          appState.ledger[creditIdx].amount = +data.paidAmount.toFixed(2);
+          appState.ledger[creditIdx].note = `Paid for PNR: ${data.pnr}`;
+          appState.ledger[creditIdx].updatedAt = nowISO;
+        } else {
+          appState.ledger.unshift({
+            id: 'LP' + Date.now() + Math.floor(Math.random() * 999),
+            customerId: data.customerId,
+            type: 'credit',
+            amount: +data.paidAmount.toFixed(2),
+            mode: 'UPI',
+            note: `Paid for PNR: ${data.pnr}`,
+            ticketId,
+            createdAt: oldTicket.createdAt || nowISO,
+            updatedAt: nowISO
+          });
+        }
+      } else if (creditIdx >= 0) {
+        appState.ledger.splice(creditIdx, 1);
+      }
+
+      await persistState();
     }
 
     async function saveAllExtractedPnrs() {
@@ -2511,7 +2998,8 @@
         ...data,
         extraTotal,
         totalPayable,
-        createdAt: nowISO
+        createdAt: nowISO,
+        updatedAt: nowISO
       });
 
       appState.ledger.unshift({
@@ -2522,7 +3010,8 @@
         mode: 'TICKET',
         note: `Ticket PNR: ${data.pnr} (${data.trainName || data.trainNo || 'IRCTC'})`,
         ticketId,
-        createdAt: nowISO
+        createdAt: nowISO,
+        updatedAt: nowISO
       });
 
       if (data.paidAmount > 0) {
@@ -2534,7 +3023,8 @@
           mode: 'UPI',
           note: `Paid for PNR: ${data.pnr}`,
           ticketId,
-          createdAt: nowISO
+          createdAt: nowISO,
+          updatedAt: nowISO
         });
       }
       await persistState();
@@ -2554,7 +3044,7 @@
       const note = document.getElementById('refNote').value.trim();
       if (!pnr || amount <= 0) return;
 
-      appState.refunds.unshift({ id: 'R' + Date.now(), pnr, amount, note, recovered: false, createdAt: new Date().toISOString() });
+      appState.refunds.unshift({ id: 'R' + Date.now(), pnr, amount, note, recovered: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
       await persistState();
       e.target.reset();
       renderRefundList();
@@ -2564,7 +3054,7 @@
 
     async function toggleRefundRecovered(id) {
       const r = appState.refunds.find(x => x.id === id);
-      if (r) r.recovered = !r.recovered;
+      if (r) { r.recovered = !r.recovered; r.updatedAt = new Date().toISOString(); }
       await persistState();
       renderRefundList();
       refreshUI(false);
@@ -2915,14 +3405,14 @@
       setTimeout(hidePrintArea, 2000);
     }
 
-    // ==================== BACKUP, RESTORE, PC AUTO-SYNC & FACTORY RESET ====================
+    // ==================== BACKUP, RESTORE & THEMES ====================
     function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(rootDB, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `CybersellerAgent_Backup_${getISTDateParts().dateStr}.json`;
+      a.download = `Cyberseller_AllAgents_Backup_${getISTDateParts().dateStr}.json`;
       a.click();
-      showToast('Backup (.json) file downloaded!');
+      showToast('Multi-Agent Backup (.json) downloaded!');
     }
 
     function importBackupFile(event) {
@@ -2932,14 +3422,25 @@
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed.customers || !parsed.ledger) throw new Error('Invalid format');
-          appState = { ...appState, ...parsed };
+          if (parsed.agents) {
+            Object.keys(parsed.agents).forEach(agId => {
+              rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], parsed.agents[agId]);
+            });
+          } else if (parsed.profile && parsed.customers) {
+            const agId = normalizeAgentId(parsed.profile.phone);
+            rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], parsed);
+          } else {
+            throw new Error('Invalid format');
+          }
           await persistState();
-          document.getElementById('setupScreen').classList.add('hidden');
-          refreshUI(false);
-          showToast('All data restored from backup!');
+          renderSavedAgentsOnLogin();
+          if (currentAgentId && rootDB.agents[currentAgentId]) {
+            appState = rootDB.agents[currentAgentId];
+            refreshUI(false);
+          }
+          showToast('Backup data merged & restored successfully!');
         } catch (err) {
-          showToast('Please select a valid Agent Hisab Backup (.json) file.');
+          showToast('Please select a valid Cyberseller Backup (.json) file.');
         }
       };
       reader.readAsText(file);
@@ -2989,7 +3490,6 @@
           const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
           pcDirHandle = dirHandle;
           pcFileHandle = null;
-          await persistHandleToIDB('cyberseller_dir_handle', dirHandle);
           await persistState();
           showToast(`Auto-backup linked to folder: ${dirHandle.name}`);
           return;
@@ -2997,16 +3497,14 @@
           if (err && err.name === 'AbortError') return;
         }
       }
-
       if (window.showSaveFilePicker) {
         try {
           const fileHandle = await window.showSaveFilePicker({
-            suggestedName: 'CybersellerAgent_AutoBackup.json',
-            types: [{ description: 'JSON Backup Database', accept: { 'application/json': ['.json'] } }]
+            suggestedName: 'Cyberseller_AllAgents_Database.json',
+            types: [{ description: 'JSON Database', accept: { 'application/json': ['.json'] } }]
           });
           pcFileHandle = fileHandle;
           pcDirHandle = null;
-          await persistHandleToIDB('cyberseller_file_handle', fileHandle);
           await persistState();
           showToast(`Auto-backup linked to file: ${fileHandle.name}`);
           return;
@@ -3014,21 +3512,9 @@
           if (err && err.name === 'AbortError') return;
         }
       }
-
       exportBackupJSON();
-      showToast('Folder API not supported in this mobile browser — Manual Backup downloaded & Offline Auto-Storage is active!');
     }
 
-    async function factoryResetAll() {
-      if (!(await customConfirm('Warning: All customers, tickets, ledger entries, and profile data will be permanently deleted. Continue?', 'Factory Reset', 'Reset All'))) return;
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      await saveToIDB('');
-      appState = { profile: null, customers: [], tickets: [], ledger: [], refunds: [] };
-      document.getElementById('setupScreen').classList.remove('hidden');
-      showToast('All data has been reset.');
-    }
-
-    // Boot
     window.onload = function () {
       initApp();
     };
