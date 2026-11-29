@@ -1034,7 +1034,7 @@
       return 'cs_' + clean;
     }
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+    function fetchWithTimeout(url, options = {}, timeoutMs = 1500) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       return fetch(url, { ...options, signal: controller.signal })
@@ -1053,7 +1053,7 @@
       const kvUrl = `${CLOUD_BUCKET_BASE}/${syncHash}`;
 
       try {
-        const res = await fetchWithTimeout(kvUrl, { cache: 'no-store' }, 3500);
+        const res = await fetchWithTimeout(kvUrl, { cache: 'no-store' }, 1500);
         if (res.ok) {
           const cloudWs = await res.json();
           if (cloudWs && cloudWs.profile && cloudWs.profile.phone) {
@@ -1128,7 +1128,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(appState)
-        }, 4000);
+        }, 1500);
 
         if (!putRes.ok) throw new Error('Cloud sync HTTP error');
 
@@ -1264,11 +1264,14 @@
       } catch (e) {}
 
       const savedActiveId = localStorage.getItem(ACTIVE_AGENT_KEY);
-      if (savedActiveId && rootDB.agents[savedActiveId] && rootDB.agents[savedActiveId].profile?.name) {
-        await activateAgentSession(savedActiveId, false);
-      } else {
-        showAgentLoginScreen();
+      if (savedActiveId && rootDB.agents[savedActiveId] && rootDB.agents[savedActiveId].profile) {
+        appState = rootDB.agents[savedActiveId];
+        currentAgentId = savedActiveId;
+        const p = appState.profile || {};
+        if (p.phone) document.getElementById('setupPhone').value = p.phone;
+        if (p.name) document.getElementById('setupName').value = p.name;
       }
+      showAgentLoginScreen();
 
       await setColorMode(localStorage.getItem('cyberseller_color_mode') || 'light', true);
       await toggleAnimationsEffect(localStorage.getItem('cyberseller_anim_enabled') !== '0', true);
@@ -1354,10 +1357,11 @@
       e.preventDefault();
       const phone = getClean10DigitPhone(document.getElementById('setupPhone').value);
       const name = document.getElementById('setupName').value.trim();
-      if (phone.length !== 10 || !name) {
-        showToast('Please enter a valid 10-digit mobile number and name.');
+      if (phone.length !== 10) {
+        showToast('Please enter a valid 10-digit mobile number.');
         return;
       }
+      const finalName = name || ('Agent ' + phone.slice(-4));
 
       const agId = normalizeAgentId(phone);
       showToast('Checking & restoring account data...');
@@ -1367,7 +1371,7 @@
       if (!rootDB.agents[agId]) {
         isFirstTimeNewUser = true;
         rootDB.agents[agId] = createEmptyAgentWorkspace({
-          name,
+          name: finalName,
           phone,
           email: '',
           defaultFeePerPax: 0,
@@ -1375,7 +1379,7 @@
           customQrDataUrl: ''
         });
       } else {
-        if (!rootDB.agents[agId].profile.name) rootDB.agents[agId].profile.name = name;
+        if (!rootDB.agents[agId].profile.name) rootDB.agents[agId].profile.name = finalName;
         rootDB.agents[agId].profile.phone = phone;
       }
 
@@ -1541,11 +1545,14 @@
         upiId: document.getElementById('editProfUpi').value.trim(),
         customQrDataUrl: tempProfileQrDataUrl || ''
       };
-      await persistState();
-      if (newPhone.length === 10) startRealtimeMobileSync(newPhone);
+      await saveRootDBLocally();
       closeEditProfileModal();
       refreshUI(false);
-      showToast('Agent profile updated & synced!');
+      showToast('Agent profile updated!');
+      if (newPhone.length === 10) {
+        startRealtimeMobileSync(newPhone);
+        pushAgentToCloudByPhone(true);
+      }
     }
 
     // ==================== NAVIGATION & HELPERS ====================
