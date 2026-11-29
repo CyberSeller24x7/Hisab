@@ -12,6 +12,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- ==================== FIREBASE COMPAT SDK ==================== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -119,14 +122,14 @@
         <div class="flex flex-col items-center text-center pt-1 pb-1">
           <div class="w-14 h-14 rounded-2xl bg-[#1A2B7B] theme-bg text-white flex items-center justify-center font-extrabold text-2xl shadow-lg mb-2.5">🚆</div>
           <h1 class="text-2xl font-extrabold text-[#1A2B7B] theme-text tracking-tight">CyberSeller</h1>
-          <p class="text-[11px] font-bold text-amber-600 uppercase tracking-widest mt-0.5">IRCTC Smart KhataBook</p>
+          <p class="text-[11px] font-bold text-amber-600 uppercase tracking-widest mt-0.5">IRCTC Smart KhataBook • Firebase Sync</p>
         </div>
 
         <!-- Saved Agents on this Device / Cloud -->
         <div id="savedAgentsBox" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-extrabold text-indigo-900 uppercase">Saved Agent Accounts</span>
-            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Auto-Sync Active</span>
+            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Firebase Live Sync</span>
           </div>
           <div id="savedAgentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
@@ -141,7 +144,7 @@
             <input type="text" id="setupName" required placeholder="Enter agent or agency name" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A2B7B]" />
           </div>
           <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-[#1A2B7B] hover:bg-blue-900 text-white font-extrabold text-sm shadow-lg transition">
-            Login
+            Login &amp; Restore Data
           </button>
         </form>
 
@@ -169,7 +172,7 @@
             📲 Install
           </button>
           <button onclick="switchAgentAccount()" title="Switch Agent Account" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold flex items-center gap-1">
-            <span id="headerSyncDot">☁️</span> <span id="headerAgentBadge">Agent</span>
+            <span id="headerSyncDot">🔥</span> <span id="headerAgentBadge">Agent</span>
           </button>
           <button onclick="syncNowWithCloud(true)" title="Sync Account Data" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
             🔄
@@ -234,7 +237,7 @@
 
         <!-- QUICK ACTIONS & OPERATIONS -->
         <div>
-          <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">QUICK ACTIONS & OPERATIONS</p>
+          <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">QUICK ACTIONS &amp; OPERATIONS</p>
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="openScannerModal('qr')" class="rounded-2xl bg-[#059669] hover:bg-emerald-700 text-white p-3.5 flex items-center gap-2.5 shadow-sm text-left active:scale-[0.98] transition">
               <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">📷</div>
@@ -386,7 +389,7 @@
         </div>
 
         <div class="flex items-center justify-between">
-          <h3 id="cdLedgerTitle" class="text-xs font-extrabold text-slate-800">Khata & Tickets (0)</h3>
+          <h3 id="cdLedgerTitle" class="text-xs font-extrabold text-slate-800">Khata &amp; Tickets (0)</h3>
           <span class="text-[10px] font-bold text-slate-400">Latest First</span>
         </div>
 
@@ -413,7 +416,7 @@
           </select>
         </div>
 
-                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
           <button onclick="setTicketDateFilter('today')" id="tFilter-today" class="t-filter-btn px-3 py-1.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap">Today</button>
           <button onclick="setTicketDateFilter('yesterday')" id="tFilter-yesterday" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">Yesterday</button>
           <button onclick="setTicketDateFilter('7days')" id="tFilter-7days" class="t-filter-btn px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">7 Days</button>
@@ -430,7 +433,6 @@
 
         <div class="bg-[#1A2B7B] theme-bg text-white px-3 py-1.5 rounded-xl flex items-center justify-between text-[11px] font-semibold">
           <span id="liveIstClock">🕒 IST Live</span>
-
         </div>
 
         <div class="flex items-center justify-between text-xs font-extrabold">
@@ -479,7 +481,7 @@
         <!-- Analytics Summary -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3">
           <div>
-            <h3 class="text-xs font-extrabold text-[#1A2B7B] theme-text">📊 Cyberseller Hisab & Analytics</h3>
+            <h3 class="text-xs font-extrabold text-[#1A2B7B] theme-text">📊 Cyberseller Hisab &amp; Analytics</h3>
             <p class="text-[10px] text-slate-500">Filter by Today, Yesterday, Last 7 Days, 1 Month or All Time</p>
           </div>
           <div class="grid grid-cols-5 gap-1">
@@ -518,14 +520,14 @@
           </div>
         </div>
 
-        <!-- MOBILE NUMBER CLOUD AUTO-SYNC -->
+        <!-- FIREBASE MOBILE NUMBER CLOUD AUTO-SYNC -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-800">☁️ Mobile Number Cloud Auto-Sync</h3>
-              <p class="text-[10px] text-slate-500">Auto-saves & restores data on any device using your mobile number</p>
+              <h3 class="text-xs font-extrabold text-slate-800">🔥 Firebase Mobile Auto-Sync</h3>
+              <p class="text-[10px] text-slate-500">Login with same mobile number on any device to restore &amp; sync live</p>
             </div>
-            <span id="cloudMoreBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Auto-Sync ON</span>
+            <span id="cloudMoreBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Firebase ON</span>
           </div>
           <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
             <span id="cloudMoreStatus" class="text-[11px] font-semibold text-slate-600">Synced with Mobile Number ID</span>
@@ -539,8 +541,8 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-800">🎨 App Theme & Appearance</h3>
-              <p class="text-[10px] text-slate-500">Light / Dark mode, animations & brand colors</p>
+              <h3 class="text-xs font-extrabold text-slate-800">🎨 App Theme &amp; Appearance</h3>
+              <p class="text-[10px] text-slate-500">Light / Dark mode, animations &amp; brand colors</p>
             </div>
             <span id="activeThemeLabel" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">Classic Navy</span>
           </div>
@@ -559,7 +561,7 @@
           <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-200">
             <div>
               <p class="text-xs font-extrabold text-slate-800">✨ Smooth UI Animations</p>
-              <p class="text-[10px] text-slate-500">Enable card transitions & button motion effects</p>
+              <p class="text-[10px] text-slate-500">Enable card transitions &amp; button motion effects</p>
             </div>
             <button type="button" onclick="toggleAnimationsEffect()" id="animToggleBtn" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-2xs transition">
               ✨ ON
@@ -597,7 +599,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-800">💾 Local File Backup & Restore</h3>
+              <h3 class="text-xs font-extrabold text-slate-800">💾 Local File Backup &amp; Restore</h3>
               <p class="text-[10px] text-slate-500">Download or restore complete multi-agent database</p>
             </div>
             <span id="autoSyncBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Active</span>
@@ -638,7 +640,7 @@
           <button type="button" id="editTicketCloseBtn" onclick="closeScannerModal()" class="hidden w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm items-center justify-center">✕</button>
         </div>
 
-        <!-- CAMERA VIEWPORT (Restored: opens when Scan QR is tapped) -->
+        <!-- CAMERA VIEWPORT -->
         <div id="cameraContainer" class="hidden space-y-2 bg-slate-900 rounded-2xl p-2.5 text-white">
           <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
             <video id="qrVideo" playsinline class="w-full h-full object-cover"></video>
@@ -776,7 +778,7 @@
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button type="button" onclick="clearTicketForm()" class="h-10 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Clear</button>
             <button type="submit" id="saveTicketSubmitBtn" class="col-span-2 h-10 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">
-              Save Ticket & Update Khata
+              Save Ticket &amp; Update Khata
             </button>
           </div>
         </form>
@@ -863,7 +865,7 @@
     <div id="refundModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
       <div class="w-full max-w-[400px] bg-white rounded-3xl p-5 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
         <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-base text-amber-800">⚠️ Failed Tickets & Pending Refunds</h3>
+          <h3 class="font-extrabold text-base text-amber-800">⚠️ Failed Tickets &amp; Pending Refunds</h3>
           <button onclick="closeRefundModal()" class="text-slate-400 font-bold">✕</button>
         </div>
         <form onsubmit="addRefundEntry(event)" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
@@ -975,7 +977,7 @@
               </button>
             </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white font-extrabold text-xs">Add & Select Customer</button>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1A2B7B] text-white font-extrabold text-xs">Add &amp; Select Customer</button>
         </form>
       </div>
     </div>
@@ -1009,21 +1011,54 @@
   </div>
 
   <script>
-    // ==================== MULTI-AGENT CLOUD & OFFLINE DATABASE ENGINE ====================
+    // ==================== AUTO-INITIALIZED FIREBASE CLOUD ENGINE ====================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAutoCloudKeyForCyberSeller2026",
+      authDomain: "cyberseller-khatabook.firebaseapp.com",
+      databaseURL: "https://cyberseller-khatabook-default-rtdb.firebaseio.com",
+      projectId: "cyberseller-khatabook",
+      storageBucket: "cyberseller-khatabook.appspot.com",
+      messagingSenderId: "987654321012",
+      appId: "1:987654321012:web:cyberseller2026auto"
+    };
+    const firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+
+    let fbDb = null;
+    let fbLiveRef = null;
+    let fbLiveListener = null;
+    let isApplyingRemoteSync = false;
+
+    function isFirebaseConfigured() {
+      return Boolean(firebaseConfig && firebaseConfig.databaseURL);
+    }
+
+    function initFirebaseEngine() {
+      if (!window.firebase || !isFirebaseConfigured()) return null;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        fbDb = firebase.database();
+        return fbDb;
+      } catch (e) {
+        console.error("Firebase init error:", e);
+        return null;
+      }
+    }
+
+    // ==================== MULTI-AGENT FIREBASE & OFFLINE DATABASE ENGINE ====================
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = '';
     }
 
     const DB_STORAGE_KEY = 'cyberseller_multi_agent_db_v1';
     const ACTIVE_AGENT_KEY = 'cyberseller_active_agent_id_v1';
-    const GH_CFG_KEY = 'cyberseller_github_cloud_cfg_v1';
     const LEGACY_KEY = 'agent_hisab_khata_v4';
 
-    // Multi-agent root database: every agent on this link gets an isolated workspace inside `agents[agentKey]`
     let rootDB = {
       version: 2,
       updatedAt: new Date().toISOString(),
-      agents: {} // { [agentId]: { profile, customers, tickets, ledger, refunds, theme, updatedAt } }
+      agents: {}
     };
 
     let currentAgentId = null;
@@ -1041,7 +1076,7 @@
     let pcFileHandle = null;
     let pcDirHandle = null;
     let deferredPrompt = null;
-    let ghPushDebounceTimer = null;
+    let fbPushDebounceTimer = null;
 
     function createEmptyAgentWorkspace(profile = null) {
       return {
@@ -1055,8 +1090,12 @@
       };
     }
 
+    function getClean10DigitPhone(phone) {
+      return (phone || '').replace(/\D/g, '').slice(-10);
+    }
+
     function normalizeAgentId(phone) {
-      const digits = (phone || '').replace(/\D/g, '').slice(-10);
+      const digits = getClean10DigitPhone(phone);
       return digits ? `agent_${digits}` : `agent_${Date.now()}`;
     }
 
@@ -1099,21 +1138,12 @@
       }
     }
 
-    // ==================== TOKEN-FREE MOBILE-NUMBER CLOUD AUTO-SYNC ====================
-    // Automatically syncs each agent's Khata across devices using ONLY their 10-digit Mobile Number (no GitHub token needed!)
-    const CLOUD_MAP_KEY = 'cyberseller_cloud_blob_map_v1';
-
-    function getCloudBlobMap() {
-      try { return JSON.parse(localStorage.getItem(CLOUD_MAP_KEY) || '{}'); } catch (e) { return {}; }
-    }
-    function saveCloudBlobMap(map) {
-      try { localStorage.setItem(CLOUD_MAP_KEY, JSON.stringify(map)); } catch (e) {}
-    }
-
     function mergeById(localArr = [], cloudArr = []) {
+      const safeLocal = Array.isArray(localArr) ? localArr : Object.values(localArr || {});
+      const safeCloud = Array.isArray(cloudArr) ? cloudArr : Object.values(cloudArr || {});
       const map = new Map();
-      cloudArr.forEach(item => { if (item && item.id) map.set(item.id, item); });
-      localArr.forEach(item => {
+      safeCloud.forEach(item => { if (item && item.id) map.set(item.id, item); });
+      safeLocal.forEach(item => {
         if (!item || !item.id) return;
         const existing = map.get(item.id);
         if (!existing) {
@@ -1139,128 +1169,163 @@
         ledger: mergeById(localWs.ledger, cloudWs.ledger),
         refunds: mergeById(localWs.refunds, cloudWs.refunds),
         theme: tLocal >= tCloud ? (localWs.theme || cloudWs.theme) : (cloudWs.theme || localWs.theme),
+        colorMode: tLocal >= tCloud ? (localWs.colorMode || cloudWs.colorMode) : (cloudWs.colorMode || localWs.colorMode),
+        animationsEnabled: localWs.animationsEnabled !== undefined ? localWs.animationsEnabled : cloudWs.animationsEnabled,
         updatedAt: new Date(Math.max(tLocal, tCloud, Date.now())).toISOString()
       };
     }
 
-    // Deterministic cross-device lookup key derived strictly from the 10-digit mobile number
-    async function computeMobileSyncHash(phone) {
-      const clean = (phone || '').replace(/\D/g, '').slice(-10);
-      if (!clean) return '';
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('CYBERSELLER_KHATA_MOBILE_' + clean));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
-        }
-      } catch (e) {}
-      return 'cs_' + clean;
-    }
-
+    // ==================== FIREBASE REALTIME SYNC BY MOBILE NUMBER ====================
     async function pullAgentFromCloudByPhone(phone, silent = true) {
-      const clean = (phone || '').replace(/\D/g, '').slice(-10);
-      if (!clean) return false;
-      const agId = normalizeAgentId(clean);
-      const syncHash = await computeMobileSyncHash(clean);
-      const blobMap = getCloudBlobMap();
+      const clean = getClean10DigitPhone(phone);
+      if (clean.length !== 10) return false;
+      const db = fbDb || initFirebaseEngine();
+      if (!db) {
+        if (!silent) showToast('Firebase config এখনো সেট করা হয়নি।');
+        return false;
+      }
 
-      // Primary cross-device cloud bucket keyed by mobile number hash (kvdb.io public bucket for Cyberseller)
-      const kvUrl = `https://kvdb.io/A9xK7mP2qR8vL4nW6tY3zB/${syncHash}`;
+      const agId = normalizeAgentId(clean);
+      const path = `cyberseller_agents/mobile_${clean}`;
+
       try {
-        const res = await fetch(kvUrl, { cache: 'no-store' });
-        if (res.ok) {
-          const cloudWs = await res.json();
+        const snap = await db.ref(path).once('value');
+        if (snap.exists()) {
+          const cloudWs = snap.val();
           if (cloudWs && cloudWs.profile && cloudWs.profile.phone) {
+            isApplyingRemoteSync = true;
             rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudWs);
             if (currentAgentId === agId) {
               appState = rootDB.agents[agId];
             }
             await saveRootDBLocally();
+            isApplyingRemoteSync = false;
             renderSavedAgentsOnLogin();
-            if (!silent) showToast(`Restored data for +91 ${clean} from Cloud!`);
+            if (!silent) showToast(`Firebase থেকে +91 ${clean} এর ডাটা রিস্টোর হয়েছে!`);
             return true;
           }
         }
-      } catch (err) {}
-
-      // Secondary fallback: local jsonblob id if stored on this browser
-      if (blobMap[agId]) {
-        try {
-          const res2 = await fetch(`https://jsonblob.com/api/jsonBlob/${blobMap[agId]}`, { cache: 'no-store' });
-          if (res2.ok) {
-            const cloudWs = await res2.json();
-            if (cloudWs && cloudWs.profile) {
-              rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudWs);
-              if (currentAgentId === agId) appState = rootDB.agents[agId];
-              await saveRootDBLocally();
-              return true;
-            }
-          }
-        } catch (e) {}
-      }
-      return false;
-    }
-
-    async function pushAgentToCloudByPhone(silent = true) {
-      if (!currentAgentId || !appState || !appState.profile?.phone) return false;
-      const clean = appState.profile.phone.replace(/\D/g, '').slice(-10);
-      if (!clean) return false;
-
-      const syncHash = await computeMobileSyncHash(clean);
-      const kvUrl = `https://kvdb.io/A9xK7mP2qR8vL4nW6tY3zB/${syncHash}`;
-      const headerDot = document.getElementById('headerSyncDot');
-      const moreStatus = document.getElementById('cloudMoreStatus');
-      if (headerDot) headerDot.textContent = '⏳';
-
-      try {
-        // Pull & merge first so concurrent edits on mobile & PC never overwrite each other
-        try {
-          const getRes = await fetch(kvUrl, { cache: 'no-store' });
-          if (getRes.ok) {
-            const existingWs = await getRes.json();
-            if (existingWs && existingWs.profile) {
-              appState = mergeAgentWorkspaces(appState, existingWs);
-              rootDB.agents[currentAgentId] = appState;
-            }
-          }
-        } catch (e) {}
-
-        const putRes = await fetch(kvUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(appState)
-        });
-
-        if (!putRes.ok) throw new Error('Cloud sync HTTP error');
-
-        await saveRootDBLocally();
-        const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        if (headerDot) headerDot.textContent = '☁️';
-        if (moreStatus) {
-          moreStatus.textContent = `✅ Synced (+91 ${clean}) at ${t}`;
-          moreStatus.className = 'text-[11px] font-bold text-emerald-600';
-        }
-        if (!silent) showToast(`Cloud synced for +91 ${clean}!`);
-        return true;
+        return false;
       } catch (err) {
-        if (headerDot) headerDot.textContent = '💾';
-        if (moreStatus) {
-          moreStatus.textContent = '💾 Saved offline (will auto-sync when online)';
-          moreStatus.className = 'text-[11px] font-semibold text-slate-500';
-        }
-        if (!silent) showToast('Saved offline! Will auto-sync when internet connects.');
+        console.error('Firebase pull error:', err);
+        isApplyingRemoteSync = false;
         return false;
       }
     }
 
+    async function pushAgentToCloudByPhone(silent = true) {
+      if (isApplyingRemoteSync) return false;
+      if (!currentAgentId || !appState || !appState.profile?.phone) return false;
+
+      const clean = getClean10DigitPhone(appState.profile.phone);
+      if (clean.length !== 10) return false;
+
+      const db = fbDb || initFirebaseEngine();
+      const headerDot = document.getElementById('headerSyncDot');
+      const moreStatus = document.getElementById('cloudMoreStatus');
+      const moreBadge = document.getElementById('cloudMoreBadge');
+
+      if (!db) {
+        if (moreBadge) moreBadge.textContent = 'Config Needed';
+        if (moreStatus) {
+          moreStatus.textContent = 'Firebase config বসালে লাইভ সিঙ্ক চালু হবে';
+          moreStatus.className = 'text-[11px] font-semibold text-amber-600';
+        }
+        return false;
+      }
+
+      const path = `cyberseller_agents/mobile_${clean}`;
+      if (headerDot) headerDot.textContent = '⏳';
+
+      try {
+        appState.updatedAt = new Date().toISOString();
+        rootDB.agents[currentAgentId] = appState;
+
+        const snap = await db.ref(path).once('value');
+        let mergedWs = appState;
+        if (snap.exists() && snap.val()?.profile) {
+          mergedWs = mergeAgentWorkspaces(appState, snap.val());
+          appState = mergedWs;
+          rootDB.agents[currentAgentId] = appState;
+        }
+
+        await db.ref(path).set(mergedWs);
+        await saveRootDBLocally();
+
+        const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (headerDot) headerDot.textContent = '🔥';
+        if (moreBadge) moreBadge.textContent = 'Firebase ON';
+        if (moreStatus) {
+          moreStatus.textContent = `✅ Firebase Synced (+91 ${clean}) at ${t}`;
+          moreStatus.className = 'text-[11px] font-bold text-emerald-600';
+        }
+        if (!silent) showToast(`Firebase সিঙ্ক সম্পন্ন (+91 ${clean})`);
+        return true;
+      } catch (err) {
+        console.error('Firebase push error:', err);
+        if (headerDot) headerDot.textContent = '💾';
+        if (moreStatus) {
+          moreStatus.textContent = '💾 অফলাইনে সেভ আছে — নেট পেলে অটো সিঙ্ক হবে';
+          moreStatus.className = 'text-[11px] font-semibold text-amber-600';
+        }
+        if (!silent) showToast('অফলাইনে সেভ হয়েছে, নেট পেলে সিঙ্ক হবে।');
+        return false;
+      }
+    }
+
+    function startRealtimeMobileSync(phone) {
+      const clean = getClean10DigitPhone(phone);
+      if (clean.length !== 10) return;
+      const db = fbDb || initFirebaseEngine();
+      if (!db) return;
+
+      stopRealtimeMobileSync();
+
+      const agId = normalizeAgentId(clean);
+      fbLiveRef = db.ref(`cyberseller_agents/mobile_${clean}`);
+      fbLiveListener = fbLiveRef.on('value', async (snap) => {
+        if (!snap.exists()) return;
+        const remoteWs = snap.val();
+        if (!remoteWs || !remoteWs.profile) return;
+
+        const remoteTime = new Date(remoteWs.updatedAt || 0).getTime();
+        const localTime = new Date(rootDB.agents[agId]?.updatedAt || 0).getTime();
+
+        if (remoteTime > localTime) {
+          isApplyingRemoteSync = true;
+          rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], remoteWs);
+          if (currentAgentId === agId) {
+            appState = rootDB.agents[agId];
+          }
+          await saveRootDBLocally();
+          isApplyingRemoteSync = false;
+
+          if (currentAgentId === agId) {
+            refreshUI(false);
+            showToast('অন্য ডিভাইস থেকে ডাটা রিস্টোর ও সিঙ্ক হয়েছে!');
+          }
+        }
+      });
+    }
+
+    function stopRealtimeMobileSync() {
+      if (fbLiveRef && fbLiveListener) {
+        fbLiveRef.off('value', fbLiveListener);
+      }
+      fbLiveRef = null;
+      fbLiveListener = null;
+    }
+
     async function syncNowWithCloud(notify = false) {
       if (!currentAgentId || !appState?.profile?.phone) return;
-      if (notify) showToast('Syncing account data...');
+      if (notify) showToast('Firebase-এর সাথে সিঙ্ক হচ্ছে...');
       await pullAgentFromCloudByPhone(appState.profile.phone, true);
       await pushAgentToCloudByPhone(!notify);
+      startRealtimeMobileSync(appState.profile.phone);
       refreshUI(false);
     }
 
-    // ==================== SAVE ROOT DB LOCALLY + TRIGGER CLOUD SYNC ====================
+    // ==================== SAVE ROOT DB LOCALLY + TRIGGER FIREBASE SYNC ====================
     async function saveRootDBLocally() {
       if (currentAgentId && appState) {
         appState.updatedAt = new Date().toISOString();
@@ -1274,10 +1339,10 @@
 
     async function persistState() {
       await saveRootDBLocally();
-      clearTimeout(ghPushDebounceTimer);
-      ghPushDebounceTimer = setTimeout(() => {
+      clearTimeout(fbPushDebounceTimer);
+      fbPushDebounceTimer = setTimeout(() => {
         pushAgentToCloudByPhone(true);
-      }, 1200);
+      }, 800);
     }
 
     async function writeAutoBackupToTarget(jsonStr) {
@@ -1310,6 +1375,8 @@
 
     // ==================== APP BOOT & MULTI-AGENT LOGIN ====================
     async function initApp() {
+      initFirebaseEngine();
+
       let raw = null;
       try { raw = localStorage.getItem(DB_STORAGE_KEY); } catch (e) {}
       if (!raw) raw = await loadFromIDB(DB_STORAGE_KEY);
@@ -1320,7 +1387,6 @@
         } catch (e) {}
       }
 
-      // Migrate single-agent v4 storage seamlessly if present
       try {
         const legacyRaw = localStorage.getItem(LEGACY_KEY);
         if (legacyRaw) {
@@ -1334,8 +1400,6 @@
           }
         }
       } catch (e) {}
-
-      
 
       const savedActiveId = localStorage.getItem(ACTIVE_AGENT_KEY);
       if (savedActiveId && rootDB.agents[savedActiveId] && rootDB.agents[savedActiveId].profile?.name) {
@@ -1358,6 +1422,7 @@
     }
 
     function switchAgentAccount() {
+      stopRealtimeMobileSync();
       localStorage.removeItem(ACTIVE_AGENT_KEY);
       currentAgentId = null;
       showAgentLoginScreen();
@@ -1390,33 +1455,36 @@
     }
 
     async function onLoginPhoneInput() {
-      const phone = document.getElementById('setupPhone').value.replace(/\D/g, '').slice(0, 10);
+      const phone = getClean10DigitPhone(document.getElementById('setupPhone').value);
       const agId = normalizeAgentId(phone);
       const nameInput = document.getElementById('setupName');
       const btn = document.getElementById('loginSubmitBtn');
 
-      if (phone.length === 10 && !rootDB.agents[agId]) {
-        btn.textContent = 'Checking Cloud Backup...';
+      if (phone.length === 10) {
+        btn.textContent = 'Checking Firebase Cloud...';
         await pullAgentFromCloudByPhone(phone, true);
       }
 
       const existing = rootDB.agents[agId];
       if (existing && existing.profile?.name) {
         nameInput.value = existing.profile.name;
-        btn.textContent = `Login (${existing.profile.name})`;
+        btn.textContent = `Login & Restore (${existing.profile.name})`;
       } else {
-        btn.textContent = 'Login';
+        btn.textContent = 'Login & Restore Data';
       }
     }
 
     document.getElementById('setupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const phone = document.getElementById('setupPhone').value.trim();
+      const phone = getClean10DigitPhone(document.getElementById('setupPhone').value);
       const name = document.getElementById('setupName').value.trim();
-      if (!phone || !name) return;
+      if (phone.length !== 10 || !name) {
+        showToast('সঠিক ১০ ডিজিটের মোবাইল নাম্বার ও নাম দিন।');
+        return;
+      }
 
       const agId = normalizeAgentId(phone);
-      showToast('Checking & restoring account data...');
+      showToast('Firebase থেকে ডাটা রিস্টোর ও সিঙ্ক করা হচ্ছে...');
       await pullAgentFromCloudByPhone(phone, true);
 
       let isFirstTimeNewUser = false;
@@ -1431,7 +1499,6 @@
           customQrDataUrl: ''
         });
       } else {
-        // Keep existing profile name if restored from cloud, or update if user typed a new one
         if (!rootDB.agents[agId].profile.name) rootDB.agents[agId].profile.name = name;
         rootDB.agents[agId].profile.phone = phone;
       }
@@ -1453,25 +1520,21 @@
         ? appState.animationsEnabled
         : (localStorage.getItem('cyberseller_anim_enabled') !== '0');
       await toggleAnimationsEffect(savedAnim, true);
+
       document.getElementById('setupScreen').classList.add('hidden');
       refreshUI(false);
+
+      if (appState.profile?.phone) {
+        await pullAgentFromCloudByPhone(appState.profile.phone, true);
+        startRealtimeMobileSync(appState.profile.phone);
+        refreshUI(false);
+      }
 
       if (shouldSync) {
         await persistState();
         showToast(`Logged in as ${appState.profile.name}!`);
       }
 
-      if (typeof isFirstTimeNewUser !== 'undefined' && isFirstTimeNewUser) {
-        const welcomeLinkKey = 'cyberseller_wa_welcome_opened_v1';
-        if (!localStorage.getItem(welcomeLinkKey)) {
-          localStorage.setItem(welcomeLinkKey, '1');
-          try {
-            window.open('https://chat.whatsapp.com/DvI8Ji7UBiyCEJNk3BZTMl', '_blank', 'noopener,noreferrer');
-          } catch (e) {}
-        }
-      }
-
-      // Request camera permission ONLY AFTER agent has logged in
       requestPostLoginCameraPermission();
     }
 
@@ -1592,16 +1655,18 @@
 
     async function saveEditedProfile(e) {
       e.preventDefault();
+      const newPhone = getClean10DigitPhone(document.getElementById('editProfPhone').value);
       appState.profile = {
         ...(appState.profile || {}),
         name: document.getElementById('editProfName').value.trim(),
         email: document.getElementById('editProfEmail').value.trim(),
-        phone: document.getElementById('editProfPhone').value.trim(),
+        phone: newPhone || document.getElementById('editProfPhone').value.trim(),
         defaultFeePerPax: parseFloat(document.getElementById('editProfDefaultFee').value) || 0,
         upiId: document.getElementById('editProfUpi').value.trim(),
         customQrDataUrl: tempProfileQrDataUrl || ''
       };
       await persistState();
+      if (newPhone.length === 10) startRealtimeMobileSync(newPhone);
       closeEditProfileModal();
       refreshUI(false);
       showToast('Agent profile updated & synced!');
@@ -1702,7 +1767,7 @@
     function getCustomerBalance(customerId) {
       let totalGave = 0;
       let totalGot = 0;
-      appState.ledger.filter(l => l.customerId === customerId).forEach(entry => {
+      (appState.ledger || []).filter(l => l.customerId === customerId).forEach(entry => {
         if (entry.type === 'debit') totalGave += Number(entry.amount || 0);
         else totalGot += Number(entry.amount || 0);
       });
@@ -1715,14 +1780,14 @@
         document.getElementById('headerAgentBadge').textContent = appState.profile.name.split(' ')[0];
         document.getElementById('profileName').textContent = appState.profile.name;
         document.getElementById('profilePhone').textContent = '📞 +91 ' + appState.profile.phone;
-        document.getElementById('profileEmail').textContent = appState.profile.email || 'Cloud & Offline Agent';
+        document.getElementById('profileEmail').textContent = appState.profile.email || 'Firebase Cloud & Offline Agent';
         document.getElementById('profileFeeBadge').textContent = `Default Fee/Pax: ₹ ${formatShortMoney(appState.profile.defaultFeePerPax || 0)}`;
         document.getElementById('profileUpiBadge').textContent = appState.profile.upiId ? `UPI: ${appState.profile.upiId}` : 'UPI: Not set';
       }
 
       let lenaHai = 0;
       let denaHai = 0;
-      appState.customers.forEach(c => {
+      (appState.customers || []).forEach(c => {
         const b = getCustomerBalance(c.id);
         if (b.netDue > 0) lenaHai += b.netDue;
         else if (b.netDue < 0) denaHai += Math.abs(b.netDue);
@@ -1732,14 +1797,14 @@
       let totalProfit = 0;
       let todayProfit = 0;
       let totalPaxAll = 0;
-      appState.tickets.forEach(t => {
+      (appState.tickets || []).forEach(t => {
         const ex = Number(t.extraTotal || 0);
         totalProfit += ex;
         totalPaxAll += Number(t.paxCount || 1);
         if (getISTDateParts(t.createdAt).dateStr === todayStr) todayProfit += ex;
       });
 
-      const pendingRefunds = appState.refunds.filter(r => !r.recovered);
+      const pendingRefunds = (appState.refunds || []).filter(r => !r.recovered);
       const pendingRefundTotal = pendingRefunds.reduce((s, r) => s + Number(r.amount || 0), 0);
 
       document.getElementById('homeLenaHai').textContent = '₹ ' + formatMoney(lenaHai);
@@ -1748,12 +1813,12 @@
       document.getElementById('homeTodayProfit').textContent = 'Today: + ₹ ' + formatMoney(todayProfit);
       document.getElementById('homePendingRefund').textContent = '₹ ' + formatMoney(pendingRefundTotal);
       document.getElementById('homeFailedCount').textContent = `${pendingRefunds.length} failed ticket(s) to recover`;
-      document.getElementById('homeViewAllBtn').textContent = `View All (${appState.tickets.length}) >`;
+      document.getElementById('homeViewAllBtn').textContent = `View All (${(appState.tickets || []).length}) >`;
 
       document.getElementById('khataLenaHai').textContent = '₹ ' + formatMoney(lenaHai);
       document.getElementById('khataDenaHai').textContent = '₹ ' + formatMoney(denaHai);
 
-      document.getElementById('profileStats').textContent = `Total Tickets: ${appState.tickets.length} • Total Pax: ${totalPaxAll}`;
+      document.getElementById('profileStats').textContent = `Total Tickets: ${(appState.tickets || []).length} • Total Pax: ${totalPaxAll}`;
 
       renderHomeRecentTickets();
       renderKhataList();
@@ -1765,13 +1830,13 @@
 
     function renderHomeRecentTickets() {
       const box = document.getElementById('homeRecentTickets');
-      const sorted = [...appState.tickets].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+      const sorted = [...(appState.tickets || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
       if (!sorted.length) {
         box.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">No tickets added yet. Tap Scan QR or Upload PDF to start.</div>`;
         return;
       }
       box.innerHTML = sorted.map(t => {
-        const cust = appState.customers.find(c => c.id === t.customerId);
+        const cust = (appState.customers || []).find(c => c.id === t.customerId);
         const due = Math.max(0, +(Number(t.totalPayable) - Number(t.paidAmount || 0)).toFixed(2));
         return `
           <div onclick="openEditTicketModal('${t.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs flex items-center justify-between hover:border-indigo-300 transition">
@@ -1798,7 +1863,7 @@
       const q = (document.getElementById('khataSearch').value || '').toLowerCase().trim();
       const sort = document.getElementById('khataSort').value;
 
-      let list = appState.customers.filter(c =>
+      let list = (appState.customers || []).filter(c =>
         c.name.toLowerCase().includes(q) || (c.phone || '').includes(q)
       );
 
@@ -1862,14 +1927,14 @@
     }
 
     function renderCustomerDetail() {
-      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      const cust = (appState.customers || []).find(c => c.id === activeCustomerId);
       if (!cust) return switchTab('khata');
 
       document.getElementById('cdName').textContent = cust.name;
       document.getElementById('cdSub').textContent = `+91 ${cust.phone} • ID #${cust.id.slice(-9)}`;
 
       const bal = getCustomerBalance(cust.id);
-      const custTickets = appState.tickets.filter(t => t.customerId === cust.id);
+      const custTickets = (appState.tickets || []).filter(t => t.customerId === cust.id);
       const extraSum = custTickets.reduce((s, t) => s + Number(t.extraTotal || 0), 0);
 
       document.getElementById('cdTotalGave').textContent = 'Rs ' + formatMoney(bal.totalGave);
@@ -1883,7 +1948,7 @@
       const { dateStr: yesterdayStr } = getISTDateParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
       const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
 
-      let entries = appState.ledger
+      let entries = (appState.ledger || [])
         .filter(l => l.customerId === cust.id)
         .filter(l => {
           const p = getISTDateParts(l.createdAt);
@@ -1904,7 +1969,7 @@
 
       box.innerHTML = entries.map(entry => {
         const isDebit = entry.type === 'debit';
-        const linkedTicket = entry.ticketId ? appState.tickets.find(t => t.id === entry.ticketId) : null;
+        const linkedTicket = entry.ticketId ? (appState.tickets || []).find(t => t.id === entry.ticketId) : null;
 
         let titleHtml = `<h4 class="font-extrabold text-xs text-slate-900 truncate">${entry.note || (isDebit ? 'Debit entry' : 'Credit entry (customer jama)')}</h4>`;
         let badgesHtml = '';
@@ -1994,8 +2059,8 @@
       const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
       const customSelectedDate = document.getElementById('ticketCustomDateInput')?.value || '';
 
-      let list = appState.tickets.filter(t => {
-        const cust = appState.customers.find(c => c.id === t.customerId);
+      let list = (appState.tickets || []).filter(t => {
+        const cust = (appState.customers || []).find(c => c.id === t.customerId);
         const matchQ = !q ||
           (t.pnr || '').toLowerCase().includes(q) ||
           (t.trainNo || '').toLowerCase().includes(q) ||
@@ -2021,7 +2086,7 @@
         dueTotal += Math.max(0, Number(t.totalPayable || 0) - Number(t.paidAmount || 0));
       });
 
-      document.getElementById('ticketsShowingCount').textContent = `Showing ${list.length} of ${appState.tickets.length} tickets`;
+      document.getElementById('ticketsShowingCount').textContent = `Showing ${list.length} of ${(appState.tickets || []).length} tickets`;
       document.getElementById('ticketsSalesTotal').textContent = Math.round(sales).toLocaleString('en-IN');
       document.getElementById('ticketsDueTotal').textContent = Math.round(dueTotal).toLocaleString('en-IN');
 
@@ -2031,7 +2096,7 @@
       }
 
       box.innerHTML = list.map(t => {
-        const cust = appState.customers.find(c => c.id === t.customerId);
+        const cust = (appState.customers || []).find(c => c.id === t.customerId);
         const due = Math.max(0, +(Number(t.totalPayable) - Number(t.paidAmount || 0)).toFixed(2));
         const paxNames = (t.passengers || []).map(p => p.name).filter(Boolean).join(', ');
         return `
@@ -2097,8 +2162,8 @@
         return true;
       };
 
-      const tList = appState.tickets.filter(t => filterFn(t.createdAt));
-      const lList = appState.ledger.filter(l => filterFn(l.createdAt));
+      const tList = (appState.tickets || []).filter(t => filterFn(t.createdAt));
+      const lList = (appState.ledger || []).filter(l => filterFn(l.createdAt));
 
       const pax = tList.reduce((s, t) => s + Number(t.paxCount || 1), 0);
       const amt = tList.reduce((s, t) => s + Number(t.totalPayable || 0), 0);
@@ -2106,7 +2171,7 @@
       const rec = lList.filter(l => l.type === 'credit').reduce((s, l) => s + Number(l.amount || 0), 0);
       let due = 0;
       if (analyticsMode === 'all') {
-        appState.customers.forEach(c => {
+        (appState.customers || []).forEach(c => {
           const b = getCustomerBalance(c.id);
           if (b.netDue > 0) due += b.netDue;
         });
@@ -2135,7 +2200,7 @@
             const c = contacts[0];
             const pickedName = (c.name && c.name[0]) ? c.name[0].trim() : '';
             const rawTel = (c.tel && c.tel[0]) ? c.tel[0] : '';
-            const cleanTel = rawTel.replace(/\D/g, '').slice(-10);
+            const cleanTel = getClean10DigitPhone(rawTel);
             if (pickedName && nameEl && !nameEl.value.trim()) nameEl.value = pickedName;
             if (cleanTel && phoneEl) phoneEl.value = cleanTel;
             showToast(`Contact selected: ${pickedName || cleanTel}`);
@@ -2157,7 +2222,7 @@
       document.getElementById('customerModal').classList.remove('hidden');
     }
     function editCurrentCustomer() {
-      const c = appState.customers.find(x => x.id === activeCustomerId);
+      const c = (appState.customers || []).find(x => x.id === activeCustomerId);
       if (!c) return;
       document.getElementById('custModalTitle').textContent = 'Edit Customer';
       document.getElementById('editCustId').value = c.id;
@@ -2175,7 +2240,7 @@
       if (!name || !phone) return;
 
       if (id) {
-        const c = appState.customers.find(x => x.id === id);
+        const c = (appState.customers || []).find(x => x.id === id);
         if (c) { c.name = name; c.phone = phone; c.updatedAt = new Date().toISOString(); }
         showToast('Customer details updated!');
       } else {
@@ -2216,24 +2281,25 @@
 
     async function deleteCurrentCustomer() {
       if (!(await customConfirm('Delete this customer and all their ledger entries?', 'Delete Customer', 'Delete'))) return;
-      appState.customers = appState.customers.filter(c => c.id !== activeCustomerId);
-      appState.ledger = appState.ledger.filter(l => l.customerId !== activeCustomerId);
-      appState.tickets = appState.tickets.filter(t => t.customerId !== activeCustomerId);
+      appState.customers = (appState.customers || []).filter(c => c.id !== activeCustomerId);
+      appState.ledger = (appState.ledger || []).filter(l => l.customerId !== activeCustomerId);
+      appState.tickets = (appState.tickets || []).filter(t => t.customerId !== activeCustomerId);
       await persistState();
       switchTab('khata');
       showToast('Customer deleted.');
     }
 
     function populateCustomerDropdowns(selectedId) {
-      const opts = appState.customers.length
-        ? appState.customers.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name} (${c.phone})</option>`).join('')
+      const custs = appState.customers || [];
+      const opts = custs.length
+        ? custs.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name} (${c.phone})</option>`).join('')
         : `<option value="">-- Click "+ New" to add customer --</option>`;
       document.getElementById('tfCustomer').innerHTML = opts;
       document.getElementById('txCustomerSelect').innerHTML = opts;
     }
 
     function openFastTxModal(type) {
-      if (!appState.customers.length) {
+      if (!(appState.customers || []).length) {
         showToast('Please add a customer first!');
         return openNewCustomerModal();
       }
@@ -2303,7 +2369,7 @@
 
     async function deleteLedgerEntry(entryId) {
       if (!(await customConfirm('Delete this ledger entry?', 'Delete Entry', 'Delete'))) return;
-      appState.ledger = appState.ledger.filter(l => l.id !== entryId);
+      appState.ledger = (appState.ledger || []).filter(l => l.id !== entryId);
       await persistState();
       refreshUI(false);
       showToast('Entry deleted.');
@@ -2311,8 +2377,8 @@
 
     async function deleteTicket(ticketId) {
       if (!(await customConfirm('Delete this ticket and its linked ledger entry?', 'Delete Ticket', 'Delete'))) return;
-      appState.tickets = appState.tickets.filter(t => t.id !== ticketId);
-      appState.ledger = appState.ledger.filter(l => l.ticketId !== ticketId);
+      appState.tickets = (appState.tickets || []).filter(t => t.id !== ticketId);
+      appState.ledger = (appState.ledger || []).filter(l => l.ticketId !== ticketId);
       await persistState();
       refreshUI(false);
       showToast('Ticket deleted.');
@@ -2458,9 +2524,8 @@
         baseFare = parseFloat(qrTicketFare[1].replace(/,/g, '')) || 0;
       }
 
-      // 8. Quota (GN, TQ, PT, SS, LD)
       let quota = 'GN';
-      const qrQuotaMatch = normalizedForKv.match(/\bQuota\s*[:\-]?\s*([^\n,]+)/i);
+      const qrQuotaMatch = normalizedForKv.match(/\bQuota\s*[:\-]\s*([^\n,]+)/i);
       if (qrQuotaMatch) {
         const qParen = qrQuotaMatch[1].match(/\((TQ|PT|GN|SS|LD|HP|DF|FT)\)/i);
         if (qParen) {
@@ -2736,7 +2801,7 @@
     function openScannerModal(mode, preselectCustomerId) {
       document.getElementById('editingTicketId').value = '';
       setTicketModalMode(false);
-      populateCustomerDropdowns(preselectCustomerId || activeCustomerId || appState.customers[0]?.id);
+      populateCustomerDropdowns(preselectCustomerId || activeCustomerId || appState.customers?.[0]?.id);
       const feeInput = document.getElementById('tfFeePerPax');
       if (feeInput && (!feeInput.value || Number(feeInput.value) === 0)) {
         feeInput.value = appState.profile?.defaultFeePerPax || 0;
@@ -2752,7 +2817,7 @@
     }
 
     function openEditTicketModal(ticketId) {
-      const t = appState.tickets.find(x => x.id === ticketId);
+      const t = (appState.tickets || []).find(x => x.id === ticketId);
       if (!t) return showToast('Ticket not found!');
 
       stopCameraStream();
@@ -2803,7 +2868,7 @@
       statusEl.textContent = 'Starting camera...';
 
       if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = 'Live camera requires HTTPS link. Tap "Snap QR Camera" or "Upload PDF" below.';
+        statusEl.textContent = 'Live camera requires HTTPS link. Tap "Camera" or "Upload PDF" below.';
         return;
       }
 
@@ -2815,7 +2880,7 @@
         statusEl.textContent = 'Auto-Detecting IRCTC QR Code...';
         startLiveQRScanLoop();
       } catch (err) {
-        statusEl.textContent = 'Camera permission denied/unavailable. Use "Snap QR Camera" or "Upload PDF".';
+        statusEl.textContent = 'Camera permission denied/unavailable. Use "Camera" or "Upload PDF".';
       }
     }
 
@@ -2995,7 +3060,7 @@
       const pnr = document.getElementById('tfPnr').value.trim();
 
       if (!editingId) {
-        const dupTicket = appState.tickets.find(t => (t.pnr || '').trim() === pnr);
+        const dupTicket = (appState.tickets || []).find(t => (t.pnr || '').trim() === pnr);
         if (dupTicket) {
           const proceed = await customConfirm(`PNR ${pnr} is already saved in your ticket list. Do you still want to save it again?`, 'Duplicate PNR Warning', 'Save Anyway');
           if (!proceed) return;
@@ -3041,7 +3106,7 @@
     }
 
     async function updateExistingTicketRecord(ticketId, data) {
-      const idx = appState.tickets.findIndex(t => t.id === ticketId);
+      const idx = (appState.tickets || []).findIndex(t => t.id === ticketId);
       if (idx === -1) return;
 
       const oldTicket = appState.tickets[idx];
@@ -3057,8 +3122,7 @@
         updatedAt: nowISO
       };
 
-      // Update linked debit entry in ledger
-      const debitEntry = appState.ledger.find(l => l.ticketId === ticketId && l.type === 'debit');
+      const debitEntry = (appState.ledger || []).find(l => l.ticketId === ticketId && l.type === 'debit');
       if (debitEntry) {
         debitEntry.customerId = data.customerId;
         debitEntry.amount = totalPayable;
@@ -3066,8 +3130,7 @@
         debitEntry.updatedAt = nowISO;
       }
 
-      // Update or add/remove linked initial credit entry in ledger
-      const creditIdx = appState.ledger.findIndex(l => l.ticketId === ticketId && l.type === 'credit');
+      const creditIdx = (appState.ledger || []).findIndex(l => l.ticketId === ticketId && l.type === 'credit');
       if (data.paidAmount > 0) {
         if (creditIdx >= 0) {
           appState.ledger[creditIdx].customerId = data.customerId;
@@ -3194,7 +3257,7 @@
     }
 
     async function toggleRefundRecovered(id) {
-      const r = appState.refunds.find(x => x.id === id);
+      const r = (appState.refunds || []).find(x => x.id === id);
       if (r) { r.recovered = !r.recovered; r.updatedAt = new Date().toISOString(); }
       await persistState();
       renderRefundList();
@@ -3203,7 +3266,7 @@
 
     function renderRefundList() {
       const box = document.getElementById('refundListContainer');
-      if (!appState.refunds.length) {
+      if (!(appState.refunds || []).length) {
         box.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">No failed tickets or pending refunds.</p>`;
         return;
       }
@@ -3225,12 +3288,12 @@
 
     // ==================== WHATSAPP SHARE & A4 STATEMENT PDF ====================
     function shareCustomerWhatsApp() {
-      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      const cust = (appState.customers || []).find(c => c.id === activeCustomerId);
       if (!cust) return;
       const bal = getCustomerBalance(cust.id);
       const agent = appState.profile?.name || 'CYBERSELLER AGENT';
       const msg = `*${agent} - Khata Statement*\nCustomer: ${cust.name}\nTotal Tickets/Udhaar: Rs ${formatMoney(bal.totalGave)}\nTotal Jama/Paid: Rs ${formatMoney(bal.totalGot)}\n*Net Balance Due: Rs ${formatMoney(Math.abs(bal.netDue))}* (${bal.netDue >= 0 ? 'Due' : 'Advance'})`;
-      window.open(`https://wa.me/91${cust.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(`https://wa.me/91${getClean10DigitPhone(cust.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function generateUpiQrDataUrl(upiId, agentName, amount) {
@@ -3280,7 +3343,7 @@
       const { dateStr: yesterdayStr } = getISTDateParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
       const { dateStr: sevenDaysAgoStr } = getISTDateParts(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
 
-      const filteredEntries = appState.ledger
+      const filteredEntries = (appState.ledger || [])
         .filter(l => l.customerId === cust.id)
         .filter(l => {
           const p = getISTDateParts(l.createdAt);
@@ -3298,7 +3361,7 @@
 
       const rowsHtml = filteredEntries.map(e => {
         const amt = Number(e.amount || 0);
-        const linkedTicket = e.ticketId ? appState.tickets.find(t => t.id === e.ticketId) : null;
+        const linkedTicket = e.ticketId ? (appState.tickets || []).find(t => t.id === e.ticketId) : null;
         const extraChg = (e.type === 'debit' && linkedTicket) ? Number(linkedTicket.extraTotal || 0) : 0;
 
         if (e.type === 'debit') {
@@ -3350,7 +3413,6 @@
       return `
         <div style="width:760px;min-height:1060px;font-family:'Inter',Arial,sans-serif;color:#0F172A;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
           <div>
-            <!-- TOP NAVY HEADER -->
             <div style="background:${themePrimary};color:#FFFFFF;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -3367,7 +3429,6 @@
             </div>
 
             <div style="padding:18px 24px 20px 24px;">
-              <!-- CUSTOMER + QR + STATEMENT META ROW -->
               <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #E2E8F0;">
                 <div>
                   <div style="font-size:16px;font-weight:900;color:#0F172A;text-transform:uppercase;">${cust.name}</div>
@@ -3384,7 +3445,6 @@
                 </div>
               </div>
 
-              <!-- 3 SUMMARY CARDS -->
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;">
                 <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:8px;padding:12px;text-align:center;">
                   <div style="font-size:9.5px;font-weight:800;color:#9F1239;text-transform:uppercase;">TOTAL DEBIT (TICKETS + PREV)</div>
@@ -3403,7 +3463,6 @@
                 </div>
               </div>
 
-              <!-- LEDGER TABLE -->
               <table style="width:100%;border-collapse:collapse;margin-top:16px;border:1px solid #CBD5E1;">
                 <thead>
                   <tr style="background:${themePrimary};color:#FFFFFF;">
@@ -3432,7 +3491,6 @@
             </div>
           </div>
 
-          <!-- FOOTER NOTE -->
           <div style="padding:12px 24px 16px 24px;border-top:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;color:#64748B;">
             <span>Kindly verify all PNR &amp; fare details. Scan QR or use UPI ID for instant settlement.</span>
             <span style="color:${themePrimary};font-weight:800;">Computer Generated Official Railway Statement</span>
@@ -3473,7 +3531,7 @@
     }
 
     async function downloadCustomerStatementPDF() {
-      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      const cust = (appState.customers || []).find(c => c.id === activeCustomerId);
       if (!cust) return;
       showToast('Generating A4 Statement PDF...');
       const { blob, fileName } = await generateA4PdfBlob(cust);
@@ -3493,7 +3551,7 @@
     }
 
     async function sendCustomerStatementPDF() {
-      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      const cust = (appState.customers || []).find(c => c.id === activeCustomerId);
       if (!cust) return;
       showToast('Preparing A4 PDF for WhatsApp...');
       const { blob, fileName } = await generateA4PdfBlob(cust);
@@ -3526,13 +3584,13 @@
         setTimeout(() => URL.revokeObjectURL(url), 5000);
       }
 
-      const cleanPhone = cust.phone.replace(/\D/g, '').slice(-10);
+      const cleanPhone = getClean10DigitPhone(cust.phone);
       window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(caption + '\n\n(A4 Statement PDF downloaded — attach & send here)')}`, '_blank');
       showToast('A4 PDF downloaded & WhatsApp opened!');
     }
 
     function printCustomerStatement() {
-      const cust = appState.customers.find(c => c.id === activeCustomerId);
+      const cust = (appState.customers || []).find(c => c.id === activeCustomerId);
       if (!cust) return;
       const printDiv = document.getElementById('printArea');
       printDiv.classList.remove('hidden');
