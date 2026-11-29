@@ -12,9 +12,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- ==================== FIREBASE COMPAT SDK ==================== -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -122,14 +119,14 @@
         <div class="flex flex-col items-center text-center pt-1 pb-1">
           <div class="w-14 h-14 rounded-2xl bg-[#1A2B7B] theme-bg text-white flex items-center justify-center font-extrabold text-2xl shadow-lg mb-2.5">🚆</div>
           <h1 class="text-2xl font-extrabold text-[#1A2B7B] theme-text tracking-tight">CyberSeller</h1>
-          <p class="text-[11px] font-bold text-amber-600 uppercase tracking-widest mt-0.5">IRCTC Smart KhataBook • Firebase Sync</p>
+          <p class="text-[11px] font-bold text-amber-600 uppercase tracking-widest mt-0.5">IRCTC Smart KhataBook • Auto Cloud Sync</p>
         </div>
 
         <!-- Saved Agents on this Device / Cloud -->
         <div id="savedAgentsBox" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-extrabold text-indigo-900 uppercase">Saved Agent Accounts</span>
-            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Firebase Live Sync</span>
+            <span id="loginCloudStatusBadge" class="text-[10px] font-bold text-emerald-700">Auto Cloud Sync</span>
           </div>
           <div id="savedAgentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
@@ -172,7 +169,7 @@
             📲 Install
           </button>
           <button onclick="switchAgentAccount()" title="Switch Agent Account" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold flex items-center gap-1">
-            <span id="headerSyncDot">🔥</span> <span id="headerAgentBadge">Agent</span>
+            <span id="headerSyncDot">☁️</span> <span id="headerAgentBadge">Agent</span>
           </button>
           <button onclick="syncNowWithCloud(true)" title="Sync Account Data" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:rotate-180 transition">
             🔄
@@ -524,10 +521,10 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-800">🔥 Firebase Mobile Auto-Sync</h3>
+              <h3 class="text-xs font-extrabold text-slate-800">☁️ Mobile Number Cloud Auto-Sync</h3>
               <p class="text-[10px] text-slate-500">Login with same mobile number on any device to restore &amp; sync live</p>
             </div>
-            <span id="cloudMoreBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Firebase ON</span>
+            <span id="cloudMoreBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Auto-Sync ON</span>
           </div>
           <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
             <span id="cloudMoreStatus" class="text-[11px] font-semibold text-slate-600">Synced with Mobile Number ID</span>
@@ -1011,187 +1008,54 @@
   </div>
 
   <script>
-    // ==================== AUTO-INITIALIZED FIREBASE CLOUD ENGINE ====================
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAutoCloudKeyForCyberSeller2026",
-      authDomain: "cyberseller-khatabook.firebaseapp.com",
-      databaseURL: "https://cyberseller-khatabook-default-rtdb.firebaseio.com",
-      projectId: "cyberseller-khatabook",
-      storageBucket: "cyberseller-khatabook.appspot.com",
-      messagingSenderId: "987654321012",
-      appId: "1:987654321012:web:cyberseller2026auto"
-    };
-    const firebaseConfig = DEFAULT_FIREBASE_CONFIG;
-
-    let fbDb = null;
-    let fbLiveRef = null;
-    let fbLiveListener = null;
+    // ==================== ZERO-CONFIG MOBILE CLOUD AUTO-SYNC ENGINE ====================
+    // Deterministic SHA-256 key derived from the 10-digit mobile number with 3.5s hard timeout so login NEVER gets stuck.
+    const CLOUD_BUCKET_BASE = 'https://kvdb.io/A9xK7mP2qR8vL4nW6tY3zB';
+    const CLOUD_MAP_KEY = 'cyberseller_cloud_blob_map_v1';
+    let liveSyncIntervalId = null;
     let isApplyingRemoteSync = false;
 
-    function isFirebaseConfigured() {
-      return Boolean(firebaseConfig && firebaseConfig.databaseURL);
+    function getCloudBlobMap() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_MAP_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveCloudBlobMap(map) {
+      try { localStorage.setItem(CLOUD_MAP_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    async function computeMobileSyncHash(phone) {
+      const clean = getClean10DigitPhone(phone);
+      if (!clean) return '';
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('CYBERSELLER_KHATA_MOBILE_' + clean));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+        }
+      } catch (e) {}
+      return 'cs_' + clean;
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal })
+        .finally(() => clearTimeout(timer));
     }
 
     function initFirebaseEngine() {
-      if (!window.firebase || !isFirebaseConfigured()) return null;
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        fbDb = firebase.database();
-        return fbDb;
-      } catch (e) {
-        console.error("Firebase init error:", e);
-        return null;
-      }
+      return true;
     }
 
-    // ==================== MULTI-AGENT FIREBASE & OFFLINE DATABASE ENGINE ====================
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '';
-    }
-
-    const DB_STORAGE_KEY = 'cyberseller_multi_agent_db_v1';
-    const ACTIVE_AGENT_KEY = 'cyberseller_active_agent_id_v1';
-    const LEGACY_KEY = 'agent_hisab_khata_v4';
-
-    let rootDB = {
-      version: 2,
-      updatedAt: new Date().toISOString(),
-      agents: {}
-    };
-
-    let currentAgentId = null;
-    let appState = createEmptyAgentWorkspace();
-
-    let activeTab = 'home';
-    let activeCustomerId = null;
-    let cdFilter = 'today';
-    let ticketDateFilter = 'today';
-    let analyticsMode = 'today';
-    let extractedQueue = [];
-    let currentFormPassengers = [];
-    let cameraStream = null;
-    let scanLoopId = null;
-    let pcFileHandle = null;
-    let pcDirHandle = null;
-    let deferredPrompt = null;
-    let fbPushDebounceTimer = null;
-
-    function createEmptyAgentWorkspace(profile = null) {
-      return {
-        profile: profile || { name: '', phone: '', email: '', defaultFeePerPax: 0, upiId: '', customQrDataUrl: '' },
-        customers: [],
-        tickets: [],
-        ledger: [],
-        refunds: [],
-        theme: 'navy',
-        updatedAt: new Date().toISOString()
-      };
-    }
-
-    function getClean10DigitPhone(phone) {
-      return (phone || '').replace(/\D/g, '').slice(-10);
-    }
-
-    function normalizeAgentId(phone) {
-      const digits = getClean10DigitPhone(phone);
-      return digits ? `agent_${digits}` : `agent_${Date.now()}`;
-    }
-
-    // ==================== INDEXEDDB + LOCALSTORAGE PERSISTENCE ====================
-    function openIDB() {
-      return new Promise((resolve) => {
-        if (!window.indexedDB) return resolve(null);
-        try {
-          const req = indexedDB.open('CybersellerMultiAgentDB', 1);
-          req.onupgradeneeded = () => req.result.createObjectStore('store');
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch (e) {
-          resolve(null);
-        }
-      });
-    }
-
-    async function saveToIDB(key, val) {
-      try {
-        const db = await openIDB();
-        if (!db) return;
-        const tx = db.transaction('store', 'readwrite');
-        tx.objectStore('store').put(val, key);
-      } catch (e) {}
-    }
-
-    async function loadFromIDB(key) {
-      try {
-        const db = await openIDB();
-        if (!db) return null;
-        return new Promise((resolve) => {
-          const tx = db.transaction('store', 'readonly');
-          const req = tx.objectStore('store').get(key);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        });
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function mergeById(localArr = [], cloudArr = []) {
-      const safeLocal = Array.isArray(localArr) ? localArr : Object.values(localArr || {});
-      const safeCloud = Array.isArray(cloudArr) ? cloudArr : Object.values(cloudArr || {});
-      const map = new Map();
-      safeCloud.forEach(item => { if (item && item.id) map.set(item.id, item); });
-      safeLocal.forEach(item => {
-        if (!item || !item.id) return;
-        const existing = map.get(item.id);
-        if (!existing) {
-          map.set(item.id, item);
-        } else {
-          const tLocal = new Date(item.updatedAt || item.createdAt || 0).getTime();
-          const tCloud = new Date(existing.updatedAt || existing.createdAt || 0).getTime();
-          map.set(item.id, tLocal >= tCloud ? item : existing);
-        }
-      });
-      return Array.from(map.values());
-    }
-
-    function mergeAgentWorkspaces(localWs, cloudWs) {
-      if (!cloudWs) return localWs;
-      if (!localWs) return cloudWs;
-      const tLocal = new Date(localWs.updatedAt || 0).getTime();
-      const tCloud = new Date(cloudWs.updatedAt || 0).getTime();
-      return {
-        profile: (tLocal >= tCloud && localWs.profile?.name) ? localWs.profile : (cloudWs.profile || localWs.profile),
-        customers: mergeById(localWs.customers, cloudWs.customers),
-        tickets: mergeById(localWs.tickets, cloudWs.tickets),
-        ledger: mergeById(localWs.ledger, cloudWs.ledger),
-        refunds: mergeById(localWs.refunds, cloudWs.refunds),
-        theme: tLocal >= tCloud ? (localWs.theme || cloudWs.theme) : (cloudWs.theme || localWs.theme),
-        colorMode: tLocal >= tCloud ? (localWs.colorMode || cloudWs.colorMode) : (cloudWs.colorMode || localWs.colorMode),
-        animationsEnabled: localWs.animationsEnabled !== undefined ? localWs.animationsEnabled : cloudWs.animationsEnabled,
-        updatedAt: new Date(Math.max(tLocal, tCloud, Date.now())).toISOString()
-      };
-    }
-
-    // ==================== FIREBASE REALTIME SYNC BY MOBILE NUMBER ====================
     async function pullAgentFromCloudByPhone(phone, silent = true) {
       const clean = getClean10DigitPhone(phone);
       if (clean.length !== 10) return false;
-      const db = fbDb || initFirebaseEngine();
-      if (!db) {
-        if (!silent) showToast('Firebase config এখনো সেট করা হয়নি।');
-        return false;
-      }
-
       const agId = normalizeAgentId(clean);
-      const path = `cyberseller_agents/mobile_${clean}`;
+      const syncHash = await computeMobileSyncHash(clean);
+      const kvUrl = `${CLOUD_BUCKET_BASE}/${syncHash}`;
 
       try {
-        const snap = await db.ref(path).once('value');
-        if (snap.exists()) {
-          const cloudWs = snap.val();
+        const res = await fetchWithTimeout(kvUrl, { cache: 'no-store' }, 3500);
+        if (res.ok) {
+          const cloudWs = await res.json();
           if (cloudWs && cloudWs.profile && cloudWs.profile.phone) {
             isApplyingRemoteSync = true;
             rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudWs);
@@ -1201,16 +1065,34 @@
             await saveRootDBLocally();
             isApplyingRemoteSync = false;
             renderSavedAgentsOnLogin();
-            if (!silent) showToast(`Firebase থেকে +91 ${clean} এর ডাটা রিস্টোর হয়েছে!`);
+            if (!silent) showToast(`Restored data for +91 ${clean} from Cloud!`);
             return true;
           }
         }
-        return false;
       } catch (err) {
-        console.error('Firebase pull error:', err);
         isApplyingRemoteSync = false;
-        return false;
       }
+
+      const blobMap = getCloudBlobMap();
+      if (blobMap[agId]) {
+        try {
+          const res2 = await fetchWithTimeout(`https://jsonblob.com/api/jsonBlob/${blobMap[agId]}`, { cache: 'no-store' }, 3000);
+          if (res2.ok) {
+            const cloudWs = await res2.json();
+            if (cloudWs && cloudWs.profile) {
+              isApplyingRemoteSync = true;
+              rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], cloudWs);
+              if (currentAgentId === agId) appState = rootDB.agents[agId];
+              await saveRootDBLocally();
+              isApplyingRemoteSync = false;
+              return true;
+            }
+          }
+        } catch (e) {
+          isApplyingRemoteSync = false;
+        }
+      }
+      return false;
     }
 
     async function pushAgentToCloudByPhone(silent = true) {
@@ -1220,55 +1102,53 @@
       const clean = getClean10DigitPhone(appState.profile.phone);
       if (clean.length !== 10) return false;
 
-      const db = fbDb || initFirebaseEngine();
+      const syncHash = await computeMobileSyncHash(clean);
+      const kvUrl = `${CLOUD_BUCKET_BASE}/${syncHash}`;
       const headerDot = document.getElementById('headerSyncDot');
       const moreStatus = document.getElementById('cloudMoreStatus');
       const moreBadge = document.getElementById('cloudMoreBadge');
-
-      if (!db) {
-        if (moreBadge) moreBadge.textContent = 'Config Needed';
-        if (moreStatus) {
-          moreStatus.textContent = 'Firebase config বসালে লাইভ সিঙ্ক চালু হবে';
-          moreStatus.className = 'text-[11px] font-semibold text-amber-600';
-        }
-        return false;
-      }
-
-      const path = `cyberseller_agents/mobile_${clean}`;
       if (headerDot) headerDot.textContent = '⏳';
 
       try {
         appState.updatedAt = new Date().toISOString();
         rootDB.agents[currentAgentId] = appState;
 
-        const snap = await db.ref(path).once('value');
-        let mergedWs = appState;
-        if (snap.exists() && snap.val()?.profile) {
-          mergedWs = mergeAgentWorkspaces(appState, snap.val());
-          appState = mergedWs;
-          rootDB.agents[currentAgentId] = appState;
-        }
+        try {
+          const getRes = await fetchWithTimeout(kvUrl, { cache: 'no-store' }, 3000);
+          if (getRes.ok) {
+            const existingWs = await getRes.json();
+            if (existingWs && existingWs.profile) {
+              appState = mergeAgentWorkspaces(appState, existingWs);
+              rootDB.agents[currentAgentId] = appState;
+            }
+          }
+        } catch (e) {}
 
-        await db.ref(path).set(mergedWs);
+        const putRes = await fetchWithTimeout(kvUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState)
+        }, 4000);
+
+        if (!putRes.ok) throw new Error('Cloud sync HTTP error');
+
         await saveRootDBLocally();
-
         const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        if (headerDot) headerDot.textContent = '🔥';
-        if (moreBadge) moreBadge.textContent = 'Firebase ON';
+        if (headerDot) headerDot.textContent = '☁️';
+        if (moreBadge) moreBadge.textContent = 'Auto-Sync ON';
         if (moreStatus) {
-          moreStatus.textContent = `✅ Firebase Synced (+91 ${clean}) at ${t}`;
+          moreStatus.textContent = `✅ Cloud Synced (+91 ${clean}) at ${t}`;
           moreStatus.className = 'text-[11px] font-bold text-emerald-600';
         }
-        if (!silent) showToast(`Firebase সিঙ্ক সম্পন্ন (+91 ${clean})`);
+        if (!silent) showToast(`Cloud synced for +91 ${clean}!`);
         return true;
       } catch (err) {
-        console.error('Firebase push error:', err);
         if (headerDot) headerDot.textContent = '💾';
         if (moreStatus) {
-          moreStatus.textContent = '💾 অফলাইনে সেভ আছে — নেট পেলে অটো সিঙ্ক হবে';
-          moreStatus.className = 'text-[11px] font-semibold text-amber-600';
+          moreStatus.textContent = '💾 Saved offline — will auto-sync when online';
+          moreStatus.className = 'text-[11px] font-semibold text-slate-500';
         }
-        if (!silent) showToast('অফলাইনে সেভ হয়েছে, নেট পেলে সিঙ্ক হবে।');
+        if (!silent) showToast('Saved offline! Will auto-sync when internet connects.');
         return false;
       }
     }
@@ -1276,49 +1156,31 @@
     function startRealtimeMobileSync(phone) {
       const clean = getClean10DigitPhone(phone);
       if (clean.length !== 10) return;
-      const db = fbDb || initFirebaseEngine();
-      if (!db) return;
-
       stopRealtimeMobileSync();
 
       const agId = normalizeAgentId(clean);
-      fbLiveRef = db.ref(`cyberseller_agents/mobile_${clean}`);
-      fbLiveListener = fbLiveRef.on('value', async (snap) => {
-        if (!snap.exists()) return;
-        const remoteWs = snap.val();
-        if (!remoteWs || !remoteWs.profile) return;
-
-        const remoteTime = new Date(remoteWs.updatedAt || 0).getTime();
-        const localTime = new Date(rootDB.agents[agId]?.updatedAt || 0).getTime();
-
-        if (remoteTime > localTime) {
-          isApplyingRemoteSync = true;
-          rootDB.agents[agId] = mergeAgentWorkspaces(rootDB.agents[agId], remoteWs);
-          if (currentAgentId === agId) {
-            appState = rootDB.agents[agId];
-          }
-          await saveRootDBLocally();
-          isApplyingRemoteSync = false;
-
-          if (currentAgentId === agId) {
-            refreshUI(false);
-            showToast('অন্য ডিভাইস থেকে ডাটা রিস্টোর ও সিঙ্ক হয়েছে!');
-          }
+      liveSyncIntervalId = setInterval(async () => {
+        if (!currentAgentId || currentAgentId !== agId || isApplyingRemoteSync) return;
+        const beforeTime = new Date(rootDB.agents[agId]?.updatedAt || 0).getTime();
+        const updated = await pullAgentFromCloudByPhone(clean, true);
+        const afterTime = new Date(rootDB.agents[agId]?.updatedAt || 0).getTime();
+        if (updated && afterTime > beforeTime && currentAgentId === agId) {
+          appState = rootDB.agents[agId];
+          refreshUI(false);
         }
-      });
+      }, 12000);
     }
 
     function stopRealtimeMobileSync() {
-      if (fbLiveRef && fbLiveListener) {
-        fbLiveRef.off('value', fbLiveListener);
+      if (liveSyncIntervalId) {
+        clearInterval(liveSyncIntervalId);
+        liveSyncIntervalId = null;
       }
-      fbLiveRef = null;
-      fbLiveListener = null;
     }
 
     async function syncNowWithCloud(notify = false) {
       if (!currentAgentId || !appState?.profile?.phone) return;
-      if (notify) showToast('Firebase-এর সাথে সিঙ্ক হচ্ছে...');
+      if (notify) showToast('Syncing account data...');
       await pullAgentFromCloudByPhone(appState.profile.phone, true);
       await pushAgentToCloudByPhone(!notify);
       startRealtimeMobileSync(appState.profile.phone);
@@ -1454,23 +1316,37 @@
       }).join('');
     }
 
+    let _phoneLookupToken = 0;
     async function onLoginPhoneInput() {
+      const token = ++_phoneLookupToken;
       const phone = getClean10DigitPhone(document.getElementById('setupPhone').value);
       const agId = normalizeAgentId(phone);
       const nameInput = document.getElementById('setupName');
       const btn = document.getElementById('loginSubmitBtn');
 
-      if (phone.length === 10) {
-        btn.textContent = 'Checking Firebase Cloud...';
-        await pullAgentFromCloudByPhone(phone, true);
-      }
-
-      const existing = rootDB.agents[agId];
-      if (existing && existing.profile?.name) {
-        nameInput.value = existing.profile.name;
-        btn.textContent = `Login & Restore (${existing.profile.name})`;
+      const localExisting = rootDB.agents[agId];
+      if (localExisting && localExisting.profile?.name) {
+        if (!nameInput.value.trim()) nameInput.value = localExisting.profile.name;
+        btn.textContent = `Login & Restore (${localExisting.profile.name})`;
       } else {
         btn.textContent = 'Login & Restore Data';
+      }
+
+      if (phone.length === 10) {
+        btn.textContent = 'Checking Cloud Backup...';
+        try {
+          await pullAgentFromCloudByPhone(phone, true);
+        } finally {
+          if (token === _phoneLookupToken) {
+            const existing = rootDB.agents[agId];
+            if (existing && existing.profile?.name) {
+              nameInput.value = existing.profile.name;
+              btn.textContent = `Login & Restore (${existing.profile.name})`;
+            } else {
+              btn.textContent = 'Login & Restore Data';
+            }
+          }
+        }
       }
     }
 
@@ -1479,12 +1355,12 @@
       const phone = getClean10DigitPhone(document.getElementById('setupPhone').value);
       const name = document.getElementById('setupName').value.trim();
       if (phone.length !== 10 || !name) {
-        showToast('সঠিক ১০ ডিজিটের মোবাইল নাম্বার ও নাম দিন।');
+        showToast('Please enter a valid 10-digit mobile number and name.');
         return;
       }
 
       const agId = normalizeAgentId(phone);
-      showToast('Firebase থেকে ডাটা রিস্টোর ও সিঙ্ক করা হচ্ছে...');
+      showToast('Checking & restoring account data...');
       await pullAgentFromCloudByPhone(phone, true);
 
       let isFirstTimeNewUser = false;
@@ -1780,7 +1656,7 @@
         document.getElementById('headerAgentBadge').textContent = appState.profile.name.split(' ')[0];
         document.getElementById('profileName').textContent = appState.profile.name;
         document.getElementById('profilePhone').textContent = '📞 +91 ' + appState.profile.phone;
-        document.getElementById('profileEmail').textContent = appState.profile.email || 'Firebase Cloud & Offline Agent';
+        document.getElementById('profileEmail').textContent = appState.profile.email || 'Cloud & Offline Agent';
         document.getElementById('profileFeeBadge').textContent = `Default Fee/Pax: ₹ ${formatShortMoney(appState.profile.defaultFeePerPax || 0)}`;
         document.getElementById('profileUpiBadge').textContent = appState.profile.upiId ? `UPI: ${appState.profile.upiId}` : 'UPI: Not set';
       }
